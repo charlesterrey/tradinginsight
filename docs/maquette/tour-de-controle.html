@@ -3,298 +3,619 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>tradinginsight · tour de contrôle (maquette)</title>
+<title>Insight · Tour de contrôle</title>
 <style>
-  :root{
-    --bg:#0f1218; --panel:#161a22; --panel2:#1c212b; --line:#2a303c; --text:#d7dbe3; --muted:#8a93a5;
-    --up:#26a69a; --down:#ef5350; --accent:#2962ff; --warn:#f0b429; --band:rgba(41,98,255,.12);
-  }
-  *{box-sizing:border-box}
-  body{margin:0;background:var(--bg);color:var(--text);font:13px/1.45 -apple-system,BlinkMacSystemFont,"Inter","Segoe UI",sans-serif}
-  .demo{background:#3a2a00;color:#ffd87a;text-align:center;padding:6px;font-size:12px;letter-spacing:.02em}
-  .app{display:grid;grid-template-columns:200px 1fr 330px;min-height:calc(100vh - 29px)}
-  nav{background:var(--panel);border-right:1px solid var(--line);padding:14px 10px}
-  .brand{font-weight:600;font-size:15px;padding:4px 8px 14px}
-  .brand small{display:block;color:var(--muted);font-weight:400;font-size:11px}
-  nav button{display:flex;align-items:center;gap:8px;width:100%;background:none;border:0;color:var(--muted);padding:8px;border-radius:6px;font:inherit;cursor:pointer;text-align:left}
-  nav button:hover{background:var(--panel2);color:var(--text)}
-  nav button.on{background:var(--panel2);color:#fff}
-  nav .sep{border-top:1px solid var(--line);margin:12px 0}
-  nav .mode{font-size:11px;color:var(--muted);padding:0 8px}
-  nav .mode b{color:var(--warn)}
-  main{padding:16px 18px;overflow:auto}
-  h1{font-size:16px;font-weight:600;margin:0 0 12px}
-  h2{font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin:0 0 10px}
-  .grid{display:grid;gap:12px}
-  .kpis{grid-template-columns:repeat(5,1fr)}
-  .card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px}
-  .kpi .v{font-size:20px;font-weight:600;margin-top:2px}
-  .kpi .s{color:var(--muted);font-size:11px}
-  .up{color:var(--up)} .down{color:var(--down)} .warn{color:var(--warn)} .muted{color:var(--muted)}
-  canvas{width:100%;display:block}
-  table{width:100%;border-collapse:collapse}
-  th{color:var(--muted);font-weight:500;text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);white-space:nowrap;font-size:12px}
-  td{padding:7px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
-  td.r,th.r{text-align:right}
-  .tag{display:inline-block;padding:1px 7px;border-radius:10px;font-size:11px;background:var(--panel2);border:1px solid var(--line)}
-  .tag.buy{color:var(--up);border-color:rgba(38,166,154,.4)}
-  .tag.sell{color:var(--down);border-color:rgba(239,83,80,.4)}
-  .tag.ok{color:var(--up)} .tag.ko{color:var(--warn)}
-  .score{font-weight:600}
-  .two{grid-template-columns:2fr 1fr}
-  .two>.card{min-width:0;overflow:hidden}
-  .wrap td{white-space:normal}
-  .screen{display:none} .screen.on{display:block}
-  aside{background:var(--panel);border-left:1px solid var(--line);padding:14px}
-  .tg{background:#0e1621;border-radius:10px;padding:12px 12px 6px;font:12.5px/1.5 -apple-system,sans-serif;white-space:pre-wrap;color:#e6ebf2}
-  .tg .meta{color:#6c7883;font-size:11px;text-align:right}
-  .tgh{display:flex;align-items:center;gap:8px;margin-bottom:10px}
-  .tgh .av{width:28px;height:28px;border-radius:50%;background:var(--accent);display:grid;place-items:center;font-weight:700;font-size:12px}
-  .legend{display:flex;gap:14px;color:var(--muted);font-size:11px;margin-top:6px}
-  .legend i{display:inline-block;width:10px;height:3px;vertical-align:middle;margin-right:4px}
-  .tickerbar{display:flex;gap:16px;align-items:baseline;margin-bottom:8px}
-  .tickerbar .t{font-size:18px;font-weight:600}
-  .tf{display:flex;gap:4px;margin-left:auto}
-  .tf span{padding:2px 8px;border-radius:4px;color:var(--muted);cursor:default}
-  .tf span.on{background:var(--panel2);color:#fff}
-  .gate{display:inline-block;padding:2px 8px;border-radius:4px;font-weight:600;font-size:11px}
-  .gate.pass{background:rgba(38,166,154,.15);color:var(--up)} .gate.fail{background:rgba(239,83,80,.15);color:var(--down)} .gate.wait{background:rgba(240,180,41,.15);color:var(--warn)}
-  .health{grid-template-columns:repeat(4,1fr)}
-  .dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px}
+:root{
+  --bg:#0a0d13; --s1:#0f131a; --s2:#141922; --s3:#1a202b; --s4:#212836;
+  --b1:#1e2430; --b2:#2a3240;
+  --t1:#eef1f6; --t2:#b4bccb; --t3:#7d8699; --t4:#5a6274;
+  --ac:#4f7cff; --ac2:#7b9bff; --acbg:rgba(79,124,255,.12);
+  --up:#16c784; --upbg:rgba(22,199,132,.12); --dn:#f6465d; --dnbg:rgba(246,70,93,.12);
+  --wa:#f5b83d; --wabg:rgba(245,184,61,.12); --vi:#a78bfa;
+  --r:10px; --f:"Inter",-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif;
+  --m:"JetBrains Mono","SF Mono",ui-monospace,Menlo,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{background:var(--bg);color:var(--t1);font:13px/1.5 var(--f);-webkit-font-smoothing:antialiased;font-feature-settings:"cv11","ss01";overflow:hidden}
+.num{font-variant-numeric:tabular-nums}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+svg{flex:none}
+.up{color:var(--up)}.dn{color:var(--dn)}.wa{color:var(--wa)}.t2{color:var(--t2)}.t3{color:var(--t3)}.t4{color:var(--t4)}
+.shell{display:grid;grid-template-columns:236px 1fr;grid-template-rows:52px 1fr;height:100vh}
+.side{grid-row:1/3;background:var(--s1);border-right:1px solid var(--b1);display:flex;flex-direction:column;padding:12px 10px}
+.logo{display:flex;align-items:center;gap:10px;padding:4px 8px 18px}
+.logo .mk{width:28px;height:28px;border-radius:8px;background:linear-gradient(135deg,#4f7cff,#8b5cf6);display:grid;place-items:center;box-shadow:0 4px 14px rgba(79,124,255,.35)}
+.logo b{font-size:14px;letter-spacing:-.01em}.logo small{display:block;color:var(--t3);font-size:11px;font-weight:400;margin-top:-2px}
+.nav-h{font-size:10.5px;font-weight:600;color:var(--t4);text-transform:uppercase;letter-spacing:.08em;padding:14px 10px 6px}
+.nav a{display:flex;align-items:center;gap:10px;padding:7px 10px;border-radius:7px;color:var(--t2);text-decoration:none;font-weight:500;cursor:pointer;position:relative}
+.nav a:hover{background:var(--s2);color:var(--t1)}
+.nav a.on{background:var(--s3);color:var(--t1)}
+.nav a.on::before{content:"";position:absolute;left:-10px;top:8px;bottom:8px;width:3px;border-radius:0 3px 3px 0;background:var(--ac)}
+.nav a .ct{margin-left:auto;font-size:11px;color:var(--t3);background:var(--s3);padding:0 6px;border-radius:5px}
+.nav a.on .ct{background:var(--acbg);color:var(--ac2)}
+.side-foot{margin-top:auto;border-top:1px solid var(--b1);padding-top:12px}
+.env{background:var(--s2);border:1px solid var(--b1);border-radius:9px;padding:10px 11px}
+.env .row{display:flex;justify-content:space-between;align-items:center;font-size:11.5px;color:var(--t3)}
+.env .row b{color:var(--t1);font-weight:600}
+.pill{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:600;padding:2px 8px;border-radius:20px}
+.pill.paper{background:var(--wabg);color:var(--wa)}
+.prog{height:4px;background:var(--s4);border-radius:4px;margin:8px 0 6px;overflow:hidden}
+.prog i{display:block;height:100%;background:linear-gradient(90deg,var(--ac),var(--vi));border-radius:4px}
+.me{display:flex;align-items:center;gap:9px;padding:12px 6px 2px}
+.av{width:26px;height:26px;border-radius:50%;background:#2b3446;display:grid;place-items:center;font-size:11px;font-weight:600;color:var(--t2)}
+.top{display:flex;align-items:center;gap:14px;padding:0 20px;border-bottom:1px solid var(--b1);background:rgba(10,13,19,.85);backdrop-filter:blur(8px)}
+.crumb{font-weight:600;font-size:14px;letter-spacing:-.01em;white-space:nowrap}
+.crumb span{color:var(--t3);font-weight:500}
+.search{display:flex;align-items:center;gap:8px;background:var(--s2);border:1px solid var(--b1);border-radius:8px;padding:6px 10px;width:340px;color:var(--t3);margin-left:18px;cursor:text}
+.search kbd,.kbd{font:11px var(--m);color:var(--t3);border:1px solid var(--b2);border-radius:4px;padding:0 5px;margin-left:auto;background:var(--s3)}
+.mkt{display:flex;gap:14px;margin-left:auto;font-size:12px;color:var(--t3);white-space:nowrap}
+.mkt b{color:var(--t1);font-weight:500}
+.dot{width:7px;height:7px;border-radius:50%;display:inline-block;margin-right:6px;vertical-align:1px;flex:none}
+.dot.on{background:var(--up);box-shadow:0 0 0 3px var(--upbg)}.dot.off{background:var(--t4)}.dot.wa{background:var(--wa)}
+.ibtn{display:inline-flex;align-items:center;gap:7px;padding:6px 11px;border-radius:8px;border:1px solid var(--b2);background:var(--s2);font-weight:500;font-size:12.5px;white-space:nowrap}
+.ibtn:hover{background:var(--s3)}
+.ibtn.pri{background:var(--ac);border-color:var(--ac);color:#fff}
+.ibtn.pri:hover{background:#3f6cf0}
+.main{overflow:auto;padding:24px 22px 56px}
+.screen{display:none;animation:fade .18s ease;scroll-margin-top:24px}.screen.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:none}}
+.hdr{display:flex;align-items:flex-end;gap:12px;margin-bottom:16px}
+.hdr h1{font-size:20px;font-weight:650;letter-spacing:-.02em}
+.hdr p{color:var(--t3);font-size:12.5px;margin-top:2px}
+.hdr .act{margin-left:auto;display:flex;gap:8px}
+.g{display:grid;gap:14px}
+.card{background:var(--s1);border:1px solid var(--b1);border-radius:var(--r);min-width:0}
+.ch{display:flex;align-items:center;gap:10px;padding:13px 16px 0}
+.ch h3{font-size:13px;font-weight:600;letter-spacing:-.005em;white-space:nowrap}
+.ch .sub{color:var(--t3);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ch .r{margin-left:auto;display:flex;gap:6px;align-items:center}
+.cb{padding:14px 16px 16px}
+.seg{display:inline-flex;background:var(--s2);border:1px solid var(--b1);border-radius:7px;padding:2px}
+.seg button{padding:3px 9px;border-radius:5px;font-size:11.5px;color:var(--t3);font-weight:500}
+.seg button.on{background:var(--s4);color:var(--t1)}
+.kpi{padding:14px 16px;position:relative;overflow:hidden}
+.kpi .l{font-size:11.5px;color:var(--t3);font-weight:500;display:flex;align-items:center;gap:6px}
+.kpi .v{font-size:22px;font-weight:650;letter-spacing:-.02em;margin-top:4px}
+.kpi .d{font-size:11.5px;margin-top:2px;color:var(--t3)}
+.kpi canvas{position:absolute;right:14px;top:40px;width:64px;height:26px}
+.badge{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:600;padding:1px 7px;border-radius:5px}
+.badge.up{background:var(--upbg)}.badge.dn{background:var(--dnbg)}.badge.wa{background:var(--wabg);color:var(--wa)}.badge.ac{background:var(--acbg);color:var(--ac2)}.badge.n{background:var(--s3);color:var(--t2)}
+table{width:100%;border-collapse:collapse}
+th{font-size:11px;font-weight:600;color:var(--t3);text-align:left;padding:9px 12px;border-bottom:1px solid var(--b1);white-space:nowrap;text-transform:uppercase;letter-spacing:.04em;cursor:default}
+th.s{cursor:pointer}th.s:hover{color:var(--t1)}
+td{padding:10px 12px;border-bottom:1px solid var(--b1);white-space:nowrap;vertical-align:middle}
+tr:last-child td{border-bottom:0}
+tbody tr{transition:background .1s}
+tbody tr.hov:hover{background:var(--s2);cursor:pointer}
+.r{text-align:right}
+.tk{display:flex;align-items:center;gap:10px}
+.tk .lg{width:28px;height:28px;border-radius:7px;display:grid;place-items:center;font-size:10.5px;font-weight:700;color:#fff;flex:none}
+.tk b{display:block;font-weight:600;font-size:13px}
+.tk small{display:block;color:var(--t3);font-size:11.5px;margin-top:-2px}
+.flag{font-size:10px;font-weight:700;color:var(--t3);border:1px solid var(--b2);border-radius:4px;padding:0 4px}
+.sc{display:inline-flex;align-items:center;gap:8px}
+.sc .bar{width:54px;height:5px;background:var(--s4);border-radius:5px;overflow:hidden}
+.sc .bar i{display:block;height:100%;border-radius:5px}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:7px;border:1px solid var(--b2);background:var(--s2);font-size:12px;color:var(--t2);font-weight:500;cursor:pointer}
+.chip.on{border-color:rgba(79,124,255,.5);background:var(--acbg);color:var(--ac2)}
+.chip b{color:var(--t1);font-weight:600}
+.dec{border:1px solid var(--b1);border-radius:9px;padding:11px 12px;background:var(--s2);display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center}
+.dec+.dec{margin-top:8px}
+.dec[data-go]:hover{border-color:var(--b2);cursor:pointer}
+.ring{width:42px;height:42px;position:relative}
+.ring span{position:absolute;inset:0;display:grid;place-items:center;font-weight:700;font-size:13px}
+.dec .k{font-weight:600}.dec .k small{color:var(--t3);font-weight:500;margin-left:6px}
+.dec .x{color:var(--t3);font-size:12px;margin-top:1px}
+.lim{text-align:right}
+.lim b{display:block;font:600 13px var(--m);margin-top:3px}
+.lim small{color:var(--t3);font-size:11px}
+.cd{display:flex;gap:12px;padding:10px 12px;border-radius:9px;background:linear-gradient(135deg,rgba(79,124,255,.12),rgba(139,92,246,.08));border:1px solid rgba(79,124,255,.25);margin-bottom:12px;align-items:center}
+.cd .t{font:600 18px var(--m);letter-spacing:-.02em}
+.cd small{color:var(--t2);font-size:11.5px;display:block}
+.cv{position:relative}
+.cv canvas{display:block;width:100%}
+.tip{position:absolute;pointer-events:none;background:rgba(20,25,34,.96);border:1px solid var(--b2);border-radius:8px;padding:8px 10px;font-size:11.5px;box-shadow:0 8px 24px rgba(0,0,0,.4);display:none;z-index:5;min-width:170px}
+.tip .h{color:var(--t3);font-size:11px;margin-bottom:4px}
+.tip .rw{display:flex;justify-content:space-between;gap:16px}
+.tip i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:6px}
+.lgd{display:flex;gap:16px;font-size:11.5px;color:var(--t3)}
+.lgd span{display:inline-flex;align-items:center;gap:6px;cursor:pointer;user-select:none;white-space:nowrap}
+.lgd span.off{opacity:.4}
+.lgd i{width:10px;height:3px;border-radius:2px;display:inline-block}
+.ohlc{position:absolute;left:4px;top:0;font:11.5px var(--m);color:var(--t3);display:flex;gap:12px;z-index:2}
+.ohlc b{color:var(--t1);font-weight:500}
+.list-row{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--b1)}
+.list-row:last-child{border-bottom:0}
+.hb{display:flex;gap:2px;align-items:flex-end;height:22px}
+.hb i{flex:1;border-radius:2px;background:var(--up);opacity:.85}
+.hb i.w{background:var(--wa)}.hb i.e{background:var(--dn)}
+.factor{display:grid;grid-template-columns:1fr 90px 34px;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--b1)}
+.factor:last-child{border-bottom:0}
+.factor .fb{height:6px;background:var(--s4);border-radius:6px;overflow:hidden}
+.factor .fb i{display:block;height:100%;border-radius:6px}
+.heat td{padding:0;border:0}
+.heat td div{margin:2px;border-radius:5px;height:32px;display:grid;place-items:center;font:600 11px var(--m)}
+.mini{font-size:11.5px;color:var(--t3)}
+.stat{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--b1)}
+.stat:last-child{border-bottom:0}
+.gate{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:600;padding:3px 9px;border-radius:6px}
+.gate.p{background:var(--upbg);color:var(--up)}.gate.c{background:var(--s3);color:var(--t2)}
+.steps{display:flex;align-items:center}
+.step{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--t3);white-space:nowrap}
+.step .n{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:700;border:1.5px solid var(--b2)}
+.step.d .n{background:var(--up);border-color:var(--up);color:#06281c}
+.step.a .n{border-color:var(--ac);color:var(--ac2);box-shadow:0 0 0 4px var(--acbg)}
+.step.a{color:var(--t1);font-weight:600}.step.d{color:var(--t2)}
+.sline{flex:1;height:1.5px;background:var(--b2);margin:0 12px;min-width:24px}
+.sline.d{background:var(--up)}
+.ov{position:fixed;inset:0;background:rgba(5,7,10,.55);backdrop-filter:blur(2px);display:none;z-index:20}
+.drw{position:fixed;top:0;right:0;bottom:0;width:420px;background:var(--s1);border-left:1px solid var(--b2);z-index:21;transform:translateX(100%);transition:transform .25s cubic-bezier(.2,.8,.2,1);display:flex;flex-direction:column}
+.drw.on{transform:none}.ov.on{display:block}
+.drw .dh{display:flex;align-items:center;padding:16px 18px;border-bottom:1px solid var(--b1)}
+.drw .db{padding:18px;overflow:auto;flex:1}
+.phone{background:#17212b;border-radius:18px;padding:14px;border:1px solid #233140}
+.tgm{background:#182533;border-radius:12px 12px 12px 4px;padding:10px 12px;font:13px/1.5 -apple-system,"SF Pro Text",sans-serif;color:#e9eef3;white-space:pre-wrap}
+.tgm .meta{text-align:right;color:#6d8599;font-size:11px;margin-top:2px}
+.tgb{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}
+.tgb span{background:#223345;border-radius:8px;padding:7px;text-align:center;color:#8fc3ff;font-size:12.5px}
+.palette{position:fixed;top:14vh;left:50%;transform:translateX(-50%);width:560px;background:var(--s1);border:1px solid var(--b2);border-radius:12px;box-shadow:0 24px 64px rgba(0,0,0,.55);z-index:22;display:none;overflow:hidden}
+.palette.on{display:block}
+.palette input{width:100%;background:none;border:0;border-bottom:1px solid var(--b1);padding:15px 18px;color:var(--t1);font:14px var(--f);outline:none}
+.palette .it{display:flex;align-items:center;gap:10px;padding:9px 18px;color:var(--t2);cursor:pointer}
+.palette .it:hover,.palette .it.on{background:var(--s2);color:var(--t1)}
+.palette .grp{font-size:10.5px;color:var(--t4);text-transform:uppercase;letter-spacing:.08em;padding:10px 18px 4px}
+.demo{position:fixed;bottom:14px;left:calc(50% + 118px);transform:translateX(-50%);background:rgba(245,184,61,.12);color:var(--wa);border:1px solid rgba(245,184,61,.3);font-size:11.5px;font-weight:600;padding:5px 12px;border-radius:20px;z-index:30;backdrop-filter:blur(6px)}
+::-webkit-scrollbar{width:10px;height:10px}::-webkit-scrollbar-thumb{background:var(--s4);border-radius:10px;border:3px solid var(--bg)}
 </style>
 </head>
 <body>
-<div class="demo">MAQUETTE · toutes les données, sociétés et personnes sont fictives · rien n'est construit</div>
-<div class="app">
-  <nav>
-    <div class="brand">tradinginsight<small>tour de contrôle</small></div>
-    <button class="on" data-s="cockpit">◉ Cockpit</button>
-    <button data-s="signaux">⚡ Signaux</button>
-    <button data-s="fiche">▤ Fiche valeur</button>
-    <button data-s="positions">☰ Positions et journal</button>
-    <button data-s="perf">↗ Performance</button>
-    <button data-s="backtests">⚗ Backtests</button>
-    <button data-s="sante">♥ Santé</button>
-    <div class="sep"></div>
-    <div class="mode">Mode : <b>paper trading</b><br>Config : score_v1 · tag cfg-v1<br>Étape 3 · jour 41 / 90</div>
-  </nav>
+<div class="shell">
+  <aside class="side">
+    <div class="logo"><div class="mk"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l5-5 4 4 8-9"/><path d="M15 7h5v5"/></svg></div><div><b>Insight</b><small>Tour de contrôle</small></div></div>
+    <div class="nav">
+      <div class="nav-h">Pilotage</div>
+      <a data-s="cockpit" class="on"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>Cockpit</a>
+      <a data-s="signaux"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg>Signaux<span class="ct">4</span></a>
+      <a data-s="positions"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Positions<span class="ct">6</span></a>
+      <div class="nav-h">Analyse</div>
+      <a data-s="fiche"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M7 4v16M17 4v16"/><rect x="4.5" y="8" width="5" height="7" rx="1"/><rect x="14.5" y="6" width="5" height="9" rx="1"/></svg>Fiche valeur</a>
+      <a data-s="perf"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 20h18"/><path d="M4 16l5-6 4 3 7-8"/></svg>Performance</a>
+      <a data-s="backtests"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.7 3h10.6a2 2 0 0 0 1.7-3l-5-9V3"/></svg>Backtests</a>
+      <div class="nav-h">Système</div>
+      <a data-s="sante"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg>Santé<span class="ct" style="background:var(--upbg);color:var(--up)">OK</span></a>
+    </div>
+    <div class="side-foot">
+      <div class="env">
+        <div class="row"><span class="pill paper">● Paper trading</span><span>j41 / 90</span></div>
+        <div class="prog"><i style="width:45%"></i></div>
+        <div class="row"><span>Étape 3 · porte E3</span><b>score_v1</b></div>
+      </div>
+      <div class="me"><div class="av">CT</div><div style="font-size:12px"><b style="font-weight:600">Charles</b><div class="t3" style="font-size:11px">Enveloppe papier 20 000 €</div></div></div>
+    </div>
+  </aside>
 
-  <main>
-    <!-- COCKPIT -->
+  <header class="top">
+    <div class="crumb" id="crumb">Cockpit</div>
+    <div class="search" id="openPal"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>Rechercher une valeur, un dirigeant…<kbd>⌘K</kbd></div>
+    <div class="mkt num"><span><span class="dot on"></span>Paris <b>ouvert</b> · 10:42</span><span><span class="dot off"></span>New York <b>dans 4 h 48</b></span></div>
+    <button class="ibtn" id="openTg"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 4L3 11l6 2 2 6 3-4 5 4z"/></svg>Rapport du matin</button>
+  </header>
+
+  <main class="main" id="main">
     <section class="screen on" id="cockpit">
-      <h1>Cockpit · lundi 15 décembre</h1>
-      <div class="grid kpis">
-        <div class="card kpi"><div class="s">Valeur du portefeuille</div><div class="v">21 840 €</div><div class="s up">+0,4 % hier</div></div>
-        <div class="card kpi"><div class="s">Depuis le début</div><div class="v up">+9,2 %</div><div class="s">ETF IWM +6,1 %</div></div>
-        <div class="card kpi"><div class="s">Excès vs ETF</div><div class="v up">+3,1 pts</div><div class="s">dans la bande du backtest</div></div>
-        <div class="card kpi"><div class="s">Pire perte</div><div class="v down">−7,8 %</div><div class="s">backtest : −22 % attendu</div></div>
-        <div class="card kpi"><div class="s">Signaux suivis</div><div class="v">94 %</div><div class="s">17 / 18 · 1 dérogation</div></div>
-      </div>
-      <div class="grid two" style="margin-top:12px">
-        <div class="card">
-          <h2>Portefeuille contre ETF et bande attendue</h2>
-          <canvas id="eq" height="210"></canvas>
-          <div class="legend"><span><i style="background:var(--accent)"></i>portefeuille</span><span><i style="background:#8a93a5"></i>ETF IWM</span><span><i style="background:var(--band);height:8px"></i>bande attendue (backtest, 80 %)</span></div>
-        </div>
-        <div class="card">
-          <h2>À faire aujourd'hui</h2>
-          <table>
-            <tr><td><span class="tag buy">ACHAT</span></td><td><b>ACMR</b> <span class="muted">US</span></td><td class="r">limite 19,00 $</td></tr>
-            <tr><td><span class="tag buy">ACHAT</span></td><td><b>DEMO</b> <span class="muted">FR</span></td><td class="r">limite 31,70 €</td></tr>
-            <tr><td><span class="tag sell">VENTE</span></td><td><b>FCTV</b> <span class="muted">US</span></td><td class="r">échéance 3 mois</td></tr>
-          </table>
-          <h2 style="margin-top:16px">Santé ce matin</h2>
-          <div><span class="dot" style="background:var(--up)"></span>SEC · 214 Form 4 · 02:41</div>
-          <div><span class="dot" style="background:var(--up)"></span>AMF · 18 déclarations · 18:07</div>
-          <div><span class="dot" style="background:var(--up)"></span>Prix · 1 912 titres · 07:30</div>
-          <div><span class="dot" style="background:var(--up)"></span>Rapport du matin envoyé · 07:45</div>
+      <div class="hdr"><div><h1>Bonjour Charles</h1><p>Lundi 15 décembre · 2 achats et 1 vente à exécuter aujourd'hui · tous les collecteurs sont opérationnels</p></div>
+        <div class="act"><div class="seg"><button class="on">Papier</button><button>Réel</button></div></div></div>
+      <div class="card" style="padding:13px 18px;margin-bottom:14px">
+        <div class="steps">
+          <div class="step d"><span class="n">✓</span>Test éliminatoire</div><div class="sline d"></div>
+          <div class="step d"><span class="n">✓</span>Test rigoureux</div><div class="sline d"></div>
+          <div class="step a"><span class="n">3</span>Paper trading · j41/90</div><div class="sline"></div>
+          <div class="step"><span class="n">4</span>Argent réel</div>
+          <span style="margin-left:24px" class="mini">Prochaine porte <b class="t2">E3 · contrôle d'exécution</b> · 13 févr.</span>
         </div>
       </div>
-      <div class="card" style="margin-top:12px">
-        <h2>Signaux du jour</h2>
-        <table id="sigtable"></table>
+      <div class="g" style="grid-template-columns:repeat(5,1fr);margin-bottom:14px">
+        <div class="card kpi"><div class="l">Valeur du portefeuille</div><div class="v num">21 840 €</div><div class="d"><span class="badge up num">+0,42 %</span> hier</div><canvas data-spark="1,0"></canvas></div>
+        <div class="card kpi"><div class="l">Depuis le début</div><div class="v num up">+9,20 %</div><div class="d num">ETF IWM +6,10 %</div><canvas data-spark="2,0"></canvas></div>
+        <div class="card kpi"><div class="l">Excès vs ETF</div><div class="v num up">+3,1 pts</div><div class="d">dans la bande attendue</div><canvas data-spark="3,0"></canvas></div>
+        <div class="card kpi"><div class="l">Perte maximale</div><div class="v num dn">−7,8 %</div><div class="d num">backtest : −22 % au pire</div><canvas data-spark="4,1"></canvas></div>
+        <div class="card kpi"><div class="l">Respect des règles</div><div class="v num">94 %</div><div class="d">17 / 18 signaux · 1 dérogation</div><canvas data-spark="5,0"></canvas></div>
+      </div>
+      <div class="g" style="grid-template-columns:minmax(0,1fr) 380px;margin-bottom:14px">
+        <div class="card">
+          <div class="ch"><h3>Portefeuille contre ETF de référence</h3><span class="sub">bande : 80 % des trajectoires du backtest</span>
+            <div class="r"><div class="seg" data-range="eq"><button>1M</button><button>3M</button><button class="on">Tout</button></div></div></div>
+          <div class="cb">
+            <div class="lgd" id="eqLgd" style="margin-bottom:8px"><span data-k="0"><i style="background:var(--ac)"></i>Portefeuille</span><span data-k="1"><i style="background:#8b93a7"></i>ETF IWM</span><span data-k="2"><i style="background:rgba(79,124,255,.3);height:8px"></i>Bande backtest</span></div>
+            <div class="cv"><canvas id="eqC" style="height:250px"></canvas><div class="tip" id="eqT"></div></div>
+            <div class="cv" style="margin-top:8px"><canvas id="ddC" style="height:56px"></canvas></div>
+            <div class="mini">Perte depuis le plus haut</div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="ch"><h3>Décisions du jour</h3><span class="badge ac">3</span></div>
+          <div class="cb">
+            <div class="cd"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#7b9bff" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><div><div class="t num">04:48:12</div><small>avant l'ouverture de New York · ordres limités uniquement</small></div></div>
+            <div class="dec" data-go="fiche"><div class="ring" data-score="84"></div><div><div class="k">ACMR<small>Acme Robotics · US</small></div><div class="x">CEO + CFO + 1 admin · 1,4 M$ en 9 j</div></div><div class="lim"><span class="badge up">ACHAT</span><b class="num">≤ 19,00 $</b><small>1 000 €</small></div></div>
+            <div class="dec"><div class="ring" data-score="77"></div><div><div class="k">DEMO<small>Démo Industries · FR</small></div><div class="x">PDG via sa holding · 820 k€</div></div><div class="lim"><span class="badge up">EXÉCUTÉ</span><b class="num">31,42 €</b><small>limite 31,70 €</small></div></div>
+            <div class="dec"><div class="ring" data-score="0" data-exit="1"></div><div><div class="k">FCTV<small>Fictiva Labs · US</small></div><div class="x">Échéance des 3 mois atteinte</div></div><div class="lim"><span class="badge dn">VENTE</span><b class="num up">+13,7 %</b><small>vs groupe +3,1 %</small></div></div>
+          </div>
+        </div>
+      </div>
+      <div class="g" style="grid-template-columns:minmax(0,1fr) 380px">
+        <div class="card">
+          <div class="ch"><h3>Derniers signaux</h3><span class="sub">publiés depuis hier 18 h</span><div class="r"><button class="ibtn" data-go="signaux">Tout voir →</button></div></div>
+          <div class="cb" style="padding:8px 4px 6px"><table><thead><tr><th>Valeur</th><th>Acheteurs</th><th class="r">Montant</th><th>Score</th><th class="r">Publié</th><th>Décision</th></tr></thead><tbody id="cpSig"></tbody></table></div>
+        </div>
+        <div class="card">
+          <div class="ch"><h3>Santé des collecteurs</h3><div class="r"><span class="badge up">Opérationnel</span></div></div>
+          <div class="cb" id="cpHealth"></div>
+        </div>
       </div>
     </section>
 
-    <!-- SIGNAUX -->
     <section class="screen" id="signaux">
-      <h1>Signaux · 30 derniers jours</h1>
-      <div class="card"><table id="sigtable2"></table></div>
+      <div class="hdr"><div><h1>Signaux</h1><p>Événements d'achat détectés et scorés · config score_v1 (tag cfg-v1, gelée le 28/01)</p></div>
+        <div class="act"><button class="ibtn">Exporter CSV</button></div></div>
+      <div style="display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap" id="chips">
+        <span class="chip on" data-f="all">Tous <b>8</b></span><span class="chip" data-f="go">Au-dessus du seuil <b>4</b></span><span class="chip" data-f="US">États-Unis</span><span class="chip" data-f="FR">France</span><span class="chip" data-f="cl">Cluster ≥ 3</span><span class="chip" data-f="ceo">CEO / CFO</span>
+        <span class="chip" style="margin-left:auto;cursor:default">Seuil de score <b>70</b></span><span class="chip" style="cursor:default">7 derniers jours</span>
+      </div>
+      <div class="card"><div class="cb" style="padding:4px"><table><thead><tr><th class="s" data-sort="t">Valeur ↕</th><th>Acheteurs</th><th class="r s" data-sort="m">Montant ↕</th><th class="r">Prix payé</th><th class="r">Depuis</th><th>Cours 30 j</th><th class="s" data-sort="sc">Score ↕</th><th class="r s" data-sort="p">Publié ↕</th><th>Décision</th></tr></thead><tbody id="sigBody"></tbody></table></div></div>
     </section>
 
-    <!-- FICHE VALEUR -->
     <section class="screen" id="fiche">
-      <div class="tickerbar"><span class="t">ACMR</span><span>Acme Robotics · NASDAQ</span><span class="up">18,65 $ +1,8 %</span><span class="muted">capi 640 M$ · volume moyen 3,1 M$/j</span>
-        <div class="tf"><span>1M</span><span class="on">6M</span><span>1A</span><span>5A</span></div></div>
-      <div class="card">
-        <canvas id="px" height="330"></canvas>
-        <div class="legend"><span><span class="up">▲</span> achat d'un dirigeant (prix payé)</span><span><span class="down">▼</span> vente d'un dirigeant</span><span><i style="background:var(--warn)"></i>notre limite d'entrée</span><span class="muted">Graphiques : TradingView Lightweight Charts dans la version réelle</span></div>
+      <div class="hdr" style="align-items:center">
+        <div class="tk"><div class="lg" style="width:40px;height:40px;font-size:13px;border-radius:10px;background:linear-gradient(135deg,#4f7cff,#22c1ee)">AC</div><div><h1 style="display:flex;align-items:center;gap:10px">ACMR <span class="flag">NASDAQ</span><span class="badge ac">Score 84</span></h1><p>Acme Robotics · Robotique industrielle</p></div></div>
+        <div style="margin-left:28px"><div class="num" style="font-size:24px;font-weight:650;letter-spacing:-.02em">18,65 $</div><div class="num up" style="font-size:12px;font-weight:600">+0,33 (+1,80 %) à la clôture</div></div>
+        <div class="act"><button class="ibtn">☆ Surveiller</button><button class="ibtn pri">Enregistrer une prise</button></div>
       </div>
-      <div class="grid two" style="margin-top:12px">
-        <div class="card"><h2>Déclarations</h2>
-          <table>
-            <tr><th>Publiée</th><th>Dirigeant</th><th>Rôle</th><th>Opération</th><th class="r">Montant</th><th class="r">Prix</th></tr>
-            <tr><td>12/12 22:14</td><td>J. Exemple</td><td>CEO</td><td><span class="tag buy">achat</span></td><td class="r">820 k$</td><td class="r">18,20</td></tr>
-            <tr><td>10/12 21:40</td><td>M. Fictif</td><td>CFO</td><td><span class="tag buy">achat</span></td><td class="r">410 k$</td><td class="r">17,85</td></tr>
-            <tr><td>05/12 23:02</td><td>A. Modèle</td><td>Administrateur</td><td><span class="tag buy">achat</span></td><td class="r">170 k$</td><td class="r">17,10</td></tr>
-            <tr><td>14/08 22:31</td><td>M. Fictif</td><td>CFO</td><td><span class="tag sell">vente</span></td><td class="r">95 k$</td><td class="r">22,30</td></tr>
-          </table></div>
-        <div class="card"><h2>Pourquoi ce score (84)</h2>
-          <table class="wrap">
-            <tr><td>Cluster : 3 personnes dont CEO et CFO</td><td class="r up">+30</td></tr>
-            <tr><td>Achat opportuniste (aucun en déc. depuis 3 ans)</td><td class="r up">+18</td></tr>
-            <tr><td>Montant 1,4 M$ · 6 % de la détention</td><td class="r up">+16</td></tr>
-            <tr><td>Cours −31 % sur 6 mois</td><td class="r up">+12</td></tr>
-            <tr><td>Déjà +2,5 % depuis le prix payé</td><td class="r down">−2</td></tr>
-            <tr><td>Historique du CEO : 3 achats, +11 % moyen à 3 mois</td><td class="r up">+10</td></tr>
-          </table></div>
+      <div class="g" style="grid-template-columns:repeat(6,1fr);margin-bottom:14px">
+        <div class="card kpi"><div class="l">Capitalisation</div><div class="v num" style="font-size:17px">640 M$</div><div class="d">petite capitalisation</div></div>
+        <div class="card kpi"><div class="l">Volume moyen 20 j</div><div class="v num" style="font-size:17px">3,1 M$</div><div class="d">position = 0,04 %</div></div>
+        <div class="card kpi"><div class="l">Sur 6 mois</div><div class="v num dn" style="font-size:17px">−31,2 %</div><div class="d">avant les achats</div></div>
+        <div class="card kpi"><div class="l">Plus haut 52 sem.</div><div class="v num" style="font-size:17px">27,40 $</div><div class="d">cours à −32 %</div></div>
+        <div class="card kpi"><div class="l">Achats dirigeants 30 j</div><div class="v num up" style="font-size:17px">1,40 M$</div><div class="d">3 personnes</div></div>
+        <div class="card kpi"><div class="l">Prochains résultats</div><div class="v num" style="font-size:17px">12 févr.</div><div class="d">dans 59 jours</div></div>
+      </div>
+      <div class="g" style="grid-template-columns:minmax(0,1fr) 360px;margin-bottom:14px">
+        <div class="card">
+          <div class="ch"><div class="seg" data-range="px"><button>1M</button><button>3M</button><button class="on">6M</button><button>1A</button></div>
+            <div class="lgd" style="margin-left:12px"><span><b class="up">▲</b> achat dirigeant</span><span><b class="dn">▼</b> vente dirigeant</span><span><i style="background:var(--vi)"></i>moyenne 20 j</span><span><i style="background:var(--wa)"></i>limite d'entrée</span></div></div>
+          <div class="cb"><div class="cv"><div class="ohlc num" id="ohlc"></div><canvas id="pxC" style="height:360px"></canvas><div class="tip" id="pxT"></div></div></div>
+        </div>
+        <div class="card">
+          <div class="ch"><h3>Pourquoi 84 ?</h3><span class="sub">score_v1 · seuil 70</span></div>
+          <div class="cb" id="factors"></div>
+        </div>
+      </div>
+      <div class="g" style="grid-template-columns:minmax(0,1fr) 360px">
+        <div class="card"><div class="ch"><h3>Déclarations</h3><span class="sub">source SEC · Form 4</span></div>
+          <div class="cb" style="padding:6px 4px"><table><thead><tr><th>Publié</th><th>Dirigeant</th><th>Rôle</th><th>Opération</th><th class="r">Titres</th><th class="r">Prix</th><th class="r">Montant</th><th class="r">Détention</th></tr></thead>
+          <tbody>
+            <tr><td class="num">12/12 22:14</td><td>J. Exemple</td><td>CEO</td><td><span class="badge up">Achat</span></td><td class="r num">45 000</td><td class="r num">18,20</td><td class="r num">819 k$</td><td class="r num up">+6,1 %</td></tr>
+            <tr><td class="num">10/12 21:40</td><td>M. Fictif</td><td>CFO</td><td><span class="badge up">Achat</span></td><td class="r num">23 000</td><td class="r num">17,85</td><td class="r num">411 k$</td><td class="r num up">+9,4 %</td></tr>
+            <tr><td class="num">05/12 23:02</td><td>A. Modèle</td><td>Administratrice</td><td><span class="badge up">Achat</span></td><td class="r num">10 000</td><td class="r num">17,10</td><td class="r num">171 k$</td><td class="r num up">+22,0 %</td></tr>
+            <tr><td class="num">14/08 22:31</td><td>M. Fictif</td><td>CFO</td><td><span class="badge dn">Vente</span></td><td class="r num">4 000</td><td class="r num">23,70</td><td class="r num">95 k$</td><td class="r num dn">−1,6 %</td></tr>
+          </tbody></table></div></div>
+        <div class="card"><div class="ch"><h3>Historique du CEO</h3><span class="sub">3 achats depuis 2019</span></div>
+          <div class="cb">
+            <div class="stat"><span class="t2">Mars 2020</span><span class="num up">+38,2 % <span class="t3">à 3 mois</span></span></div>
+            <div class="stat"><span class="t2">Nov. 2022</span><span class="num up">+4,1 % <span class="t3">à 3 mois</span></span></div>
+            <div class="stat"><span class="t2">Mai 2024</span><span class="num dn">−9,3 % <span class="t3">à 3 mois</span></span></div>
+            <div class="stat"><b>Moyenne vs groupe comparable</b><b class="num up">+8,7 pts</b></div>
+            <p class="mini" style="margin-top:8px">3 observations : indicatif, pèse au plus 10 points dans le score.</p>
+          </div></div>
       </div>
     </section>
 
-    <!-- POSITIONS -->
     <section class="screen" id="positions">
-      <h1>Positions et journal</h1>
-      <div class="card"><h2>Ouvertes (8)</h2>
-        <table>
-          <tr><th>Valeur</th><th>Entrée</th><th class="r">Prix backtest</th><th class="r">Prix obtenu</th><th class="r">Écart d'exécution</th><th class="r">Gain</th><th class="r">Groupe comparable</th><th>Échéance</th></tr>
-          <tr><td><b>FCTV</b> US</td><td>15/09</td><td class="r">12,40</td><td class="r">12,52</td><td class="r warn">+1,0 %</td><td class="r up">+14,8 %</td><td class="r">+3,1 %</td><td>15/12 · <span class="tag sell">sortir</span></td></tr>
-          <tr><td><b>XMPL</b> US</td><td>02/10</td><td class="r">41,10</td><td class="r">41,22</td><td class="r">+0,3 %</td><td class="r down">−4,2 %</td><td class="r">−1,0 %</td><td>02/01</td></tr>
-          <tr><td><b>SMPL</b> FR</td><td>21/10</td><td class="r">8,06</td><td class="r">8,10</td><td class="r">+0,5 %</td><td class="r up">+6,1 %</td><td class="r">+2,2 %</td><td>21/01</td></tr>
-          <tr><td><b>TEST</b> US</td><td>04/11</td><td class="r">5,72</td><td class="r">5,81</td><td class="r warn">+1,6 %</td><td class="r up">+2,0 %</td><td class="r">+0,8 %</td><td>04/02</td></tr>
-        </table></div>
-      <div class="card" style="margin-top:12px"><h2>Journal des dérogations (1)</h2>
-        <table><tr><th>Date</th><th>Règle</th><th>Ce qui a été fait</th><th>Raison notée</th></tr>
-        <tr><td>18/11</td><td>Taille fixe 1 000 €</td><td>2 000 € sur TEST</td><td>« conviction forte »</td></tr></table></div>
+      <div class="hdr"><div><h1>Positions</h1><p>6 ouvertes · 13 clôturées · taille fixe 1 000 € · détention 3 mois</p></div><div class="act"><button class="ibtn">Journal complet</button><button class="ibtn pri">+ Enregistrer une prise</button></div></div>
+      <div class="g" style="grid-template-columns:repeat(4,1fr);margin-bottom:14px">
+        <div class="card kpi"><div class="l">Exposition</div><div class="v num">6 240 €</div><div class="d">29 % de l'enveloppe · 15 600 € de liquidités</div></div>
+        <div class="card kpi"><div class="l">Gain latent</div><div class="v num up">+412 €</div><div class="d num">+6,6 % sur les positions ouvertes</div></div>
+        <div class="card kpi"><div class="l">Écart d'exécution moyen</div><div class="v num">+0,58 %</div><div class="d">porte E3 : moins de 1 % <span class="up">✓</span></div></div>
+        <div class="card kpi"><div class="l">Taux de réussite (clôturées)</div><div class="v num">62 %</div><div class="d">8 / 13 · gain moyen +5,9 %</div></div>
+      </div>
+      <div class="card" style="margin-bottom:14px"><div class="ch"><h3>Positions ouvertes</h3></div>
+        <div class="cb" style="padding:6px 4px"><table><thead><tr><th>Valeur</th><th class="r">Entrée</th><th class="r">Prix backtest</th><th class="r">Prix obtenu</th><th class="r">Écart</th><th class="r">Cours</th><th>Résultat</th><th class="r">vs groupe</th><th>Échéance</th></tr></thead><tbody id="posBody"></tbody></table></div></div>
+      <div class="card"><div class="ch"><h3>Journal des dérogations</h3><span class="badge wa">1</span><span class="sub">toute action hors règle est consignée et mesurée</span></div>
+        <div class="cb" style="padding:6px 4px"><table><thead><tr><th>Date</th><th>Règle</th><th>Ce qui a été fait</th><th>Raison notée</th><th class="r">Effet à date</th></tr></thead>
+        <tbody><tr><td class="num">18/11</td><td>Taille fixe 1 000 €</td><td>2 000 € sur TSTX</td><td class="t2">« conviction forte, cluster de 4 »</td><td class="r num up">+21 €</td></tr></tbody></table></div></div>
     </section>
 
-    <!-- PERFORMANCE -->
     <section class="screen" id="perf">
-      <h1>Performance</h1>
-      <div class="grid two">
-        <div class="card"><h2>Excès cumulé par tranche de score (papier)</h2><canvas id="bars" height="220"></canvas></div>
-        <div class="card"><h2>Mois par mois</h2>
-          <table><tr><th>Mois</th><th class="r">Portefeuille</th><th class="r">ETF</th><th class="r">Excès</th></tr>
-          <tr><td>Septembre</td><td class="r up">+3,4 %</td><td class="r">+1,9 %</td><td class="r up">+1,5</td></tr>
-          <tr><td>Octobre</td><td class="r down">−2,1 %</td><td class="r down">−0,8 %</td><td class="r down">−1,3</td></tr>
-          <tr><td>Novembre</td><td class="r up">+5,6 %</td><td class="r up">+3,7 %</td><td class="r up">+1,9</td></tr>
-          <tr><td>Décembre</td><td class="r up">+2,1 %</td><td class="r up">+1,2 %</td><td class="r up">+0,9</td></tr></table>
-          <p class="muted" style="margin-top:10px">Avec moins de 30 trades, ces chiffres ne prouvent rien. Ce qui compte : rester dans la bande du backtest et appliquer les règles.</p></div>
+      <div class="hdr"><div><h1>Performance</h1><p>Papier depuis le 4 nov. · comparée au backtest gelé et à l'ETF de référence</p></div><div class="act"><div class="seg"><button class="on">Papier</button><button>Réel</button><button>Backtest</button></div></div></div>
+      <div class="g" style="grid-template-columns:minmax(0,1fr) 340px;margin-bottom:14px">
+        <div class="card"><div class="ch"><h3>Excès à 3 mois par tranche de score</h3><span class="sub">backtest cfg-v1 · contre sociétés comparables</span></div><div class="cb"><div class="cv"><canvas id="barC" style="height:290px"></canvas></div></div></div>
+        <div class="card"><div class="ch"><h3>Papier contre backtest</h3></div><div class="cb">
+          <table><thead><tr><th style="padding-left:0"></th><th class="r">Papier</th><th class="r">Backtest</th></tr></thead><tbody>
+          <tr><td class="t2" style="padding-left:0">Excès annualisé</td><td class="r num up">+11,4 %</td><td class="r num">+3,4 %</td></tr>
+          <tr><td class="t2" style="padding-left:0">Volatilité</td><td class="r num">24,1 %</td><td class="r num">26,8 %</td></tr>
+          <tr><td class="t2" style="padding-left:0">Perte maximale</td><td class="r num dn">−7,8 %</td><td class="r num dn">−22,0 %</td></tr>
+          <tr><td class="t2" style="padding-left:0">Taux de réussite</td><td class="r num">62 %</td><td class="r num">55 %</td></tr>
+          <tr><td class="t2" style="padding-left:0">Trades</td><td class="r num">19</td><td class="r num">1 031</td></tr></tbody></table>
+          <p class="mini" style="margin-top:10px;line-height:1.5">19 trades ne prouvent rien : l'écart avec le backtest reste dans l'intervalle attendu. On juge l'exécution, pas la chance.</p></div></div>
       </div>
+      <div class="card"><div class="ch"><h3>Rendements mensuels</h3><span class="sub">portefeuille · excès sur l'ETF entre parenthèses</span></div>
+        <div class="cb"><table class="heat num" id="heat"></table></div></div>
     </section>
 
-    <!-- BACKTESTS -->
     <section class="screen" id="backtests">
-      <h1>Backtests</h1>
-      <div class="card"><table>
-        <tr><th>Date</th><th>Étape</th><th>Config</th><th>Données</th><th class="r">Événements</th><th class="r">Excès net / an</th><th class="r">IC 90 %</th><th>Porte</th></tr>
-        <tr><td>05/01</td><td>1 · éliminatoire</td><td>e1 · tag cfg-e1</td><td>SEC + Yahoo</td><td class="r">1 284</td><td class="r up">+5,8 %</td><td class="r muted">non calculé</td><td><span class="gate pass">E1 passée</span></td></tr>
-        <tr><td>28/01</td><td>2 · rigoureux</td><td>score_v1 · cfg-v1</td><td>SEC + Norgate</td><td class="r">1 031</td><td class="r up">+3,4 %</td><td class="r">[+0,6 ; +6,1]</td><td><span class="gate pass">E2 passée</span></td></tr>
-        <tr><td>28/01</td><td>2 · placebo</td><td>sociétés appariées</td><td>SEC + Norgate</td><td class="r">1 031 000</td><td class="r">+0,2 %</td><td class="r">[−0,4 ; +0,8]</td><td><span class="gate wait">contrôle</span></td></tr>
-        <tr><td>en cours</td><td>3 · papier</td><td>score_v1</td><td>flux du jour</td><td class="r">18</td><td class="r">—</td><td class="r">—</td><td><span class="gate wait">E3 j41/90</span></td></tr>
-      </table>
-      <p class="muted" style="margin-top:10px">Chiffres inventés pour la maquette : ils ne préjugent pas du résultat réel.</p></div>
+      <div class="hdr"><div><h1>Backtests</h1><p>Chaque test est lié à une configuration gelée (tag git) · 2017-2026 lu une seule fois</p></div><div class="act"><button class="ibtn">Comparer</button></div></div>
+      <div class="card" style="margin-bottom:14px"><div class="cb" style="padding:4px"><table><thead><tr><th>Date</th><th>Étape</th><th>Configuration</th><th>Données</th><th class="r">Événements</th><th class="r">Excès net / an</th><th class="r">IC 90 %</th><th>Porte</th></tr></thead><tbody>
+        <tr class="hov"><td class="num">05/01</td><td>1 · Éliminatoire</td><td><span class="t2">cfg-e1</span> <span class="t4 num">a3f9c21</span></td><td class="t2">SEC + Yahoo</td><td class="r num">1 284</td><td class="r num up">+5,8 %</td><td class="r t3">—</td><td><span class="gate p">✓ E1 franchie</span></td></tr>
+        <tr class="hov" style="background:var(--s2)"><td class="num">28/01</td><td>2 · Rigoureux</td><td><span class="t2">cfg-v1</span> <span class="t4 num">7be0d44</span></td><td class="t2">SEC + Norgate</td><td class="r num">1 031</td><td class="r num up">+3,4 %</td><td class="r num">[+0,6 ; +6,1]</td><td><span class="gate p">✓ E2 franchie</span></td></tr>
+        <tr class="hov"><td class="num">28/01</td><td>2 · Placebo</td><td class="t2">sociétés appariées × 1 000</td><td class="t2">SEC + Norgate</td><td class="r num">1 031 000</td><td class="r num">+0,2 %</td><td class="r num">[−0,4 ; +0,8]</td><td><span class="gate c">contrôle ✓</span></td></tr>
+        <tr class="hov"><td class="num">28/01</td><td>2 · Variante humain</td><td class="t2">+1 jour, 30 % non exécutés</td><td class="t2">SEC + Norgate</td><td class="r num">722</td><td class="r num up">+2,1 %</td><td class="r num">[−0,9 ; +5,0]</td><td><span class="gate c">exploratoire</span></td></tr>
+      </tbody></table></div></div>
+      <div class="g" style="grid-template-columns:1fr 1fr">
+        <div class="card"><div class="ch"><h3>Excès cumulé après publication</h3><span class="sub">cfg-v1 · moyenne et IC 90 %</span></div><div class="cb"><div class="cv"><canvas id="carC" style="height:240px"></canvas><div class="tip" id="carT"></div></div></div></div>
+        <div class="card"><div class="ch"><h3>Placebo : 1 000 portefeuilles comparables</h3><span class="sub">excès à 3 mois</span></div><div class="cb"><div class="cv"><canvas id="plC" style="height:240px"></canvas></div></div></div>
+      </div>
     </section>
 
-    <!-- SANTE -->
     <section class="screen" id="sante">
-      <h1>Santé du système</h1>
-      <div class="grid health">
-        <div class="card kpi"><div class="s">SEC · flux Atom</div><div class="v up">OK</div><div class="s">dernier passage 07:30 · 214 Form 4 hier</div></div>
-        <div class="card kpi"><div class="s">AMF · BDIF</div><div class="v up">OK</div><div class="s">18:07 · 18 déclarations · 0 erreur de lecture</div></div>
-        <div class="card kpi"><div class="s">Prix</div><div class="v up">OK</div><div class="s">1 912 titres · 3 trous de cotation</div></div>
-        <div class="card kpi"><div class="s">Rapprochement trimestriel SEC</div><div class="v warn">0,4 %</div><div class="s">dépôts du flux absents des TSV</div></div>
+      <div class="hdr"><div><h1>Santé du système</h1><p>Dernière vérification il y a 2 min · serveur fra-1 · base 412 Mo</p></div><div class="act"><button class="ibtn">Relancer une collecte</button></div></div>
+      <div class="g" style="grid-template-columns:repeat(4,1fr);margin-bottom:14px" id="healthCards"></div>
+      <div class="g" style="grid-template-columns:minmax(0,1fr) 380px">
+        <div class="card"><div class="ch"><h3>Déclarations collectées par jour</h3><span class="sub">SEC + AMF · zone grise : plage normale</span></div><div class="cb"><div class="cv"><canvas id="volC" style="height:210px"></canvas></div></div></div>
+        <div class="card"><div class="ch"><h3>Journal</h3></div><div class="cb" id="log"></div></div>
       </div>
-      <div class="card" style="margin-top:12px"><h2>Volume quotidien contre la normale</h2><canvas id="vol" height="160"></canvas></div>
     </section>
   </main>
-
-  <aside>
-    <h2>Rapport du matin · Telegram</h2>
-    <div class="tgh"><div class="av">TI</div><div><b>tradinginsight</b><div class="muted" style="font-size:11px">bot</div></div></div>
-<div class="tg">☀️ <b>Rapport du 15/12</b> · papier
-Valeur 21 840 € · hier +0,4 %
-Depuis le début +9,2 % (ETF +6,1 %)
-
-🟢 <b>À ACHETER (2)</b>
-1. ACMR · Acme Robotics (US) · 84
-   CEO + CFO + 1 adm. : 1,4 M$ / 9 j
-   Payé 18,20 $ · dernier 18,65 $
-   ▶ Limite 19,00 $ · 1 000 €
-2. DEMO · Démo Industries (FR) · 77
-   PDG via holding : 820 k€
-   Payé 31,40 € · dernier 31,10 €
-   ▶ Limite 31,70 € · 1 000 €
-
-🔴 <b>À VENDRE (1)</b>
-· FCTV · échéance 3 mois · +14,8 %
-
-👀 3 signaux sous le seuil
-⚠️ XMPL : le CFO a vendu 240 k$
-🩺 SEC ✅ AMF ✅ prix ✅
-<div class="meta">07:45 ✓✓</div></div>
-    <p class="muted" style="font-size:11px;margin-top:10px">Répondre <code>/pris ACMR 18.92</code> ou <code>/passe DEMO</code> enregistre la décision. Aucun signal d'achat n'est envoyé en instantané.</p>
-  </aside>
 </div>
 
+<div class="ov" id="ov"></div>
+<div class="drw" id="drw">
+  <div class="dh"><div><b>Rapport du matin</b><div class="mini">Envoyé à 07:45 sur Telegram · prochain demain 07:45</div></div><button class="ibtn" style="margin-left:auto" id="closeTg">Fermer</button></div>
+  <div class="db">
+    <div class="phone">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px"><div class="logo" style="padding:0"><div class="mk" style="width:32px;height:32px;border-radius:50%"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4"><path d="M3 17l5-5 4 4 8-9"/></svg></div></div><div><b style="font-size:13px;color:#e9eef3">Insight</b><div style="font-size:11px;color:#6d8599">bot</div></div></div>
+<div class="tgm">☀️ <b>Lundi 15/12</b> · papier
+Portefeuille 21 840 € (<b>+0,42 %</b>)
+Depuis le début +9,2 % · ETF +6,1 %
+
+🟢 <b>À acheter</b>
+<b>ACMR</b> Acme Robotics 🇺🇸 · score 84
+CEO + CFO + 1 admin · 1,4 M$ / 9 j
+Payé 18,20 $ · dernier 18,65 $
+→ <b>limite 19,00 $ · 1 000 €</b>
+
+<b>DEMO</b> Démo Industries 🇫🇷 · score 77
+PDG via sa holding · 820 k€
+→ <b>limite 31,70 € · 1 000 €</b>
+
+🔴 <b>À vendre</b>
+<b>FCTV</b> · échéance 3 mois · +13,7 %
+
+⚠️ XMPL (détenue) : vente isolée du CFO, 240 k$
+🩺 SEC ✓ · AMF ✓ · prix ✓
+<div class="meta">07:45</div></div>
+      <div class="tgb"><span>✅ Pris ACMR</span><span>⏭ Passer ACMR</span><span>✅ Pris DEMO</span><span>📊 Tour de contrôle</span></div>
+    </div>
+    <p class="mini" style="margin-top:14px;line-height:1.55">Les boutons enregistrent la décision et le prix obtenu. Aucun signal d'achat n'est envoyé en dehors de ce rapport : les seules alertes instantanées concernent une panne ou une position détenue.</p>
+  </div>
+</div>
+
+<div class="palette" id="pal">
+  <input placeholder="Rechercher une valeur, un dirigeant, un écran…" id="palIn">
+  <div class="grp">Valeurs</div>
+  <div class="it on" data-go="fiche"><span class="flag">US</span><b>ACMR</b> Acme Robotics<span class="kbd">Score 84</span></div>
+  <div class="it"><span class="flag">FR</span><b>DEMO</b> Démo Industries<span class="kbd">Score 77</span></div>
+  <div class="grp">Écrans</div>
+  <div class="it" data-go="perf">↗ Performance</div><div class="it" data-go="backtests">⚗ Backtests</div><div class="it" data-go="sante">♥ Santé du système</div>
+</div>
+
+<div class="demo">Maquette · sociétés, personnes et chiffres fictifs</div>
+
 <script>
-// Données fictives générées (graine fixe) pour la maquette.
-let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const V = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+let seed = 11; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+const fr = (v, d = 2) => v.toLocaleString('fr-FR', {minimumFractionDigits: d, maximumFractionDigits: d});
+function cv(el){ const r = devicePixelRatio || 1, w = el.clientWidth, h = el.clientHeight; el.width = w*r; el.height = h*r; const c = el.getContext('2d'); c.setTransform(r,0,0,r,0,0); return {c, w, h}; }
+function days(n, end = new Date(2026, 11, 15)){ const out = []; const d = new Date(end); while (out.length < n){ if (d.getDay() % 6) out.unshift(new Date(d)); d.setDate(d.getDate() - 1); } return out; }
+const fd = d => d.toLocaleDateString('fr-FR', {day: '2-digit', month: 'short'});
+function yAxis(c, w, h, lo, hi, padT, padB, fmt, right = 52){ c.font = '11px ' + V('--m'); c.textAlign = 'left';
+  for (let i = 0; i <= 4; i++){ const v = lo + (hi - lo) * i / 4, y = padT + (h - padT - padB) * (1 - i/4);
+    c.strokeStyle = V('--b1'); c.lineWidth = 1; c.beginPath(); c.moveTo(0, Math.round(y) + .5); c.lineTo(w - right, Math.round(y) + .5); c.stroke();
+    c.fillStyle = V('--t4'); c.fillText(fmt(v), w - right + 8, y + 4); } }
 
-function setup(c){ const r = devicePixelRatio || 1, w = c.clientWidth, h = +c.getAttribute('height');
-  c.width = w * r; c.height = h * r; c.style.height = h + 'px'; const x = c.getContext('2d'); x.scale(r, r); return [x, w, h]; }
+$$('canvas[data-spark]').forEach(el => { const [s, neg] = el.dataset.spark.split(',').map(Number); seed = s * 97; const {c, w, h} = cv(el);
+  let v = 0, pts = []; for (let i = 0; i < 30; i++){ v += (rnd() - (neg ? .56 : .42)); pts.push(v); }
+  const lo = Math.min(...pts), hi = Math.max(...pts), col = neg ? V('--dn') : V('--up');
+  const P = pts.map((p, i) => [i * w / 29, 2 + (h - 4) * (1 - (p - lo) / (hi - lo || 1))]);
+  const g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, neg ? 'rgba(246,70,93,.22)' : 'rgba(22,199,132,.22)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+  c.beginPath(); P.forEach(([x, y], i) => i ? c.lineTo(x, y) : c.moveTo(x, y)); c.lineTo(w, h); c.lineTo(0, h); c.fillStyle = g; c.fill();
+  c.beginPath(); P.forEach(([x, y], i) => i ? c.lineTo(x, y) : c.moveTo(x, y)); c.strokeStyle = col; c.lineWidth = 1.5; c.stroke(); });
+function ring(el){ const s = +el.dataset.score, ex = el.dataset.exit; const col = ex ? V('--dn') : s >= 80 ? V('--up') : s >= 70 ? V('--ac') : V('--t3');
+  el.innerHTML = `<svg width="42" height="42" viewBox="0 0 42 42"><circle cx="21" cy="21" r="17" fill="none" stroke="${V('--s4')}" stroke-width="4"/><circle cx="21" cy="21" r="17" fill="none" stroke="${col}" stroke-width="4" stroke-linecap="round" stroke-dasharray="${ex ? 107 : s/100*107} 107" transform="rotate(-90 21 21)"/></svg><span style="color:${col}">${ex ? '↓' : s}</span>`; }
+$$('.ring').forEach(ring);
 
-function grid(x, w, h, lo, hi, pad){ x.strokeStyle = css('--line'); x.fillStyle = css('--muted'); x.font = '10px sans-serif'; x.lineWidth = 1;
-  for (let i = 0; i <= 4; i++){ const y = pad + (h - 2*pad) * i / 4; x.beginPath(); x.moveTo(0, y); x.lineTo(w - 44, y); x.stroke();
-    x.fillText((hi - (hi - lo) * i / 4).toFixed(1), w - 40, y + 3); } }
+const LOGO = ['#4f7cff,#22c1ee','#f97316,#f43f5e','#8b5cf6,#ec4899','#10b981,#06b6d4','#eab308,#f97316','#64748b,#94a3b8'];
+const SIG = [
+ {t:'ACMR',n:'Acme Robotics',c:'US',b:'CEO + CFO + 1 admin',m:1.40,u:'M$',pp:'18,20 $',dp:2.5,sc:84,p:'il y a 11 h',ph:11,st:'go',cl:3,ceo:1},
+ {t:'DEMO',n:'Démo Industries',c:'FR',b:'PDG via sa holding',m:.82,u:'M€',pp:'31,40 €',dp:-1.0,sc:77,p:'il y a 16 h',ph:16,st:'go',cl:1,ceo:1},
+ {t:'NOVX',n:'Novexa Therapeutics',c:'US',b:'4 administrateurs',m:.96,u:'M$',pp:'6,12 $',dp:4.4,sc:73,p:'hier',ph:30,st:'go',cl:4,ceo:0},
+ {t:'QWRT',n:'Qwerty Software',c:'US',b:'2 administrateurs',m:.31,u:'M$',pp:'42,80 $',dp:.7,sc:61,p:'il y a 9 h',ph:9,st:'no',cl:2,ceo:0},
+ {t:'LORM',n:'Lorem Énergie',c:'FR',b:'DG délégué',m:.14,u:'M€',pp:'12,05 €',dp:-2.2,sc:55,p:'il y a 16 h',ph:16,st:'no',cl:1,ceo:0},
+ {t:'IPSM',n:'Ipsum Bancorp',c:'US',b:'Administrateur',m:.12,u:'M$',pp:'21,60 $',dp:1.1,sc:49,p:'il y a 13 h',ph:13,st:'no',cl:1,ceo:0},
+ {t:'BRVO',n:'Bravo Mining',c:'US',b:'CFO',m:.25,u:'M$',pp:'3,44 $',dp:12.8,sc:41,p:'il y a 2 j',ph:50,st:'late',cl:1,ceo:1},
+ {t:'SMPL',n:'Simplex Santé',c:'FR',b:'Président + DG',m:.47,u:'M€',pp:'8,06 €',dp:.4,sc:71,p:'il y a 3 j',ph:72,st:'go',cl:2,ceo:1}];
+function sigRow(s, i, full){ const col = s.sc >= 80 ? V('--up') : s.sc >= 70 ? V('--ac') : V('--t3');
+  const dec = s.st === 'go' ? '<span class="badge up">À acheter</span>' : s.st === 'late' ? '<span class="badge wa">Trop tard · +12,8 %</span>' : '<span class="badge n">Sous le seuil</span>';
+  return `<tr class="hov" data-go="${s.t === 'ACMR' ? 'fiche' : ''}"><td><div class="tk"><div class="lg" style="background:linear-gradient(135deg,${LOGO[i % 6]})">${s.t.slice(0,2)}</div><div><b>${s.t} <span class="flag">${s.c}</span></b><small>${s.n}</small></div></div></td>
+   <td class="t2">${s.b}</td><td class="r num">${fr(s.m)} ${s.u}</td>${full ? `<td class="r num">${s.pp}</td><td class="r num ${s.dp >= 0 ? 'up' : 'dn'}">${s.dp > 0 ? '+' : ''}${fr(s.dp, 1)} %</td><td><canvas class="sl" data-i="${i}" style="width:90px;height:26px"></canvas></td>` : ''}
+   <td><span class="sc"><span class="num" style="font-weight:700;color:${col};width:20px">${s.sc}</span><span class="bar"><i style="width:${s.sc}%;background:${col}"></i></span></span></td>
+   <td class="r t3">${s.p}</td><td>${dec}</td></tr>`; }
+$('#cpSig').innerHTML = SIG.slice(0, 5).map((s, i) => sigRow(s, i, 0)).join('');
+let sigView = SIG.slice();
+function renderSig(){ $('#sigBody').innerHTML = sigView.map(s => sigRow(s, SIG.indexOf(s), 1)).join('');
+  $$('#sigBody canvas.sl').forEach(el => { seed = +el.dataset.i * 31 + 5; const {c, w, h} = cv(el); let v = 0, p = []; for (let k = 0; k < 30; k++){ v += rnd() - (k < 22 ? .55 : .35); p.push(v); }
+    const lo = Math.min(...p), hi = Math.max(...p); c.beginPath(); p.forEach((q, k) => { const x = k * w / 29, y = 2 + (h - 4) * (1 - (q - lo) / (hi - lo)); k ? c.lineTo(x, y) : c.moveTo(x, y); });
+    c.strokeStyle = p[29] >= p[0] ? V('--up') : V('--dn'); c.lineWidth = 1.4; c.stroke(); }); bindGo(); }
+$$('#chips .chip[data-f]').forEach(ch => ch.onclick = () => { $$('#chips .chip[data-f]').forEach(x => x.classList.toggle('on', x === ch)); const f = ch.dataset.f;
+  sigView = SIG.filter(s => f === 'all' || (f === 'go' && s.st === 'go') || s.c === f || (f === 'cl' && s.cl >= 3) || (f === 'ceo' && s.ceo)); renderSig(); });
+let sortDir = -1; $$('th[data-sort]').forEach(th => th.onclick = () => { const k = th.dataset.sort; sortDir *= -1;
+  sigView.sort((a, b) => sortDir * ({t: a.t.localeCompare(b.t), m: a.m - b.m, sc: a.sc - b.sc, p: a.ph - b.ph})[k]); renderSig(); });
 
-function equity(){ const [x, w, h] = setup(document.getElementById('eq')); const n = 70, pad = 14;
-  let p = [100], e = [100]; for (let i = 1; i < n; i++){ const m = (rnd() - .48) * 1.6; e.push(e[i-1] * (1 + m/100)); p.push(p[i-1] * (1 + (m + (rnd() - .46) * 1.4)/100)); }
-  const lo = 94, hi = 112, Y = v => pad + (h - 2*pad) * (hi - v) / (hi - lo), X = i => i * (w - 50) / (n - 1);
-  grid(x, w, h, lo, hi, pad);
-  x.fillStyle = css('--band'); x.beginPath(); e.forEach((v, i) => x.lineTo(X(i), Y(v + 0.06*i + 3))); for (let i = n - 1; i >= 0; i--) x.lineTo(X(i), Y(e[i] - 0.01*i - 2.5)); x.fill();
-  [[e, '#8a93a5'], [p, css('--accent')]].forEach(([s, c]) => { x.strokeStyle = c; x.lineWidth = 2; x.beginPath(); s.forEach((v, i) => x.lineTo(X(i), Y(v))); x.stroke(); }); }
+const POS = [['FCTV','Fictiva Labs','US','15/09',12.40,12.52,14.24,3.1,'15/12',100],['XMPL','Exemplar Corp','US','02/10',41.10,41.22,39.49,-1.0,'02/01',81],
+ ['SMPL','Simplex Santé','FR','21/10',8.06,8.10,8.59,2.2,'21/01',61],['TSTX','Testa Systems','US','04/11',5.72,5.81,5.93,.8,'04/02',47],
+ ['NOVX','Novexa Therapeutics','US','02/12',6.30,6.34,6.48,1.4,'02/03',16],['DEMO','Démo Industries','FR','15/12',31.40,31.42,31.42,0,'15/03',0]];
+$('#posBody').innerHTML = POS.map((p, i) => { const pnl = (p[6] / p[5] - 1) * 100, slip = (p[5] / p[4] - 1) * 100, col = pnl >= 0 ? V('--up') : V('--dn');
+  return `<tr class="hov"><td><div class="tk"><div class="lg" style="background:linear-gradient(135deg,${LOGO[(i + 2) % 6]})">${p[0].slice(0,2)}</div><div><b>${p[0]} <span class="flag">${p[2]}</span></b><small>${p[1]}</small></div></div></td>
+  <td class="r num">${p[3]}</td><td class="r num">${fr(p[4])}</td><td class="r num">${fr(p[5])}</td><td class="r num ${slip > 1 ? 'wa' : 't2'}">+${fr(slip)} %</td><td class="r num">${fr(p[6])}</td>
+  <td><div style="display:flex;align-items:center;gap:8px"><div style="width:90px;height:6px;background:var(--s4);border-radius:6px;position:relative"><i style="position:absolute;${pnl >= 0 ? 'left:50%' : 'right:50%'};width:${Math.min(50, Math.abs(pnl) * 3)}%;height:100%;background:${col};border-radius:6px"></i><i style="position:absolute;left:50%;top:-2px;width:1px;height:10px;background:var(--b2)"></i></div><b class="num" style="color:${col};font-weight:600">${pnl >= 0 ? '+' : ''}${fr(pnl, 1)} %</b></div></td>
+  <td class="r num ${p[7] >= 0 ? 'up' : 'dn'}">${p[7] >= 0 ? '+' : ''}${fr(p[7], 1)} %</td>
+  <td><div style="display:flex;align-items:center;gap:8px"><span class="num" style="width:38px">${p[8]}</span><div style="width:60px;height:4px;background:var(--s4);border-radius:4px"><i style="display:block;width:${Math.max(2, p[9])}%;height:100%;border-radius:4px;background:${p[9] >= 100 ? V('--dn') : V('--ac')}"></i></div>${p[9] >= 100 ? '<span class="badge dn">Sortir</span>' : ''}</div></td></tr>`; }).join('');
 
-function candles(){ const [x, w, h] = setup(document.getElementById('px')); const n = 120, pad = 18;
-  let c = 26, bars = []; for (let i = 0; i < n; i++){ const drift = i < 95 ? -0.0035 : 0.004; const o = c; c = o * (1 + drift + (rnd() - .5) * .045);
-    bars.push({o, c, hi: Math.max(o, c) * (1 + rnd() * .02), lo: Math.min(o, c) * (1 - rnd() * .02)}); }
-  const k = 18.65 / bars[n-1].c; bars.forEach(b => { b.o *= k; b.c *= k; b.hi *= k; b.lo *= k; });
-  const lo = Math.min(...bars.map(b => b.lo)) * .97, hi = Math.max(...bars.map(b => b.hi)) * 1.02;
-  const Y = v => pad + (h - 2*pad) * (hi - v) / (hi - lo), bw = (w - 50) / n, X = i => i * bw + bw/2;
-  grid(x, w, h, lo, hi, pad);
-  bars.forEach((b, i) => { const col = b.c >= b.o ? css('--up') : css('--down'); x.strokeStyle = x.fillStyle = col;
-    x.beginPath(); x.moveTo(X(i), Y(b.hi)); x.lineTo(X(i), Y(b.lo)); x.stroke();
-    x.fillRect(X(i) - bw*.35, Math.min(Y(b.o), Y(b.c)), bw*.7, Math.max(1, Math.abs(Y(b.o) - Y(b.c)))); });
-  const mark = (i, up) => { const b = bars[i]; x.fillStyle = up ? css('--up') : css('--down'); x.font = '13px sans-serif';
-    x.fillText(up ? '▲' : '▼', X(i) - 5, up ? Y(b.lo) + 16 : Y(b.hi) - 6); };
-  [104, 109, 113].forEach(i => mark(i, true)); mark(18, false);
-  const lim = bars[n-1].c * 1.02; x.strokeStyle = css('--warn'); x.setLineDash([4, 4]); x.beginPath(); x.moveTo(X(100), Y(lim)); x.lineTo(w - 50, Y(lim)); x.stroke(); x.setLineDash([]); }
+const EQN = 30; const eqD = days(EQN); seed = 3;
+const eq = {p: [100], b: [100], lo: [100], hi: [100]};
+for (let i = 1; i < EQN; i++){ const m = (rnd() - .45) * 1.3; eq.b.push(eq.b[i-1] * (1 + m / 100)); eq.p.push(eq.p[i-1] * (1 + (m + (rnd() - .4) * 1.1) / 100));
+  eq.hi.push(eq.b[i] * (1 + .0018 * i + .004)); eq.lo.push(eq.b[i] * (1 - .0012 * i - .004)); }
+{ const tp = 109.2, tb = 106.1, n = EQN - 1, gp = Math.pow(tp / eq.p[n], 1 / n), gb = Math.pow(tb / eq.b[n], 1 / n);
+  for (let i = 0; i <= n; i++){ eq.p[i] *= Math.pow(gp, i); const f = Math.pow(gb, i); eq.b[i] *= f; eq.hi[i] *= f; eq.lo[i] *= f; } }
+const eqOn = [1, 1, 1]; let eqFrom = 0;
+function drawEq(hv = -1){ const el = $('#eqC'), {c, w, h} = cv(el), padT = 8, padB = 22, R = 52; const n = EQN - eqFrom, idx = i => i + eqFrom;
+  const all = [...eq.p.slice(eqFrom), ...eq.b.slice(eqFrom), ...eq.hi.slice(eqFrom), ...eq.lo.slice(eqFrom)]; const lo = Math.min(...all) - .5, hi = Math.max(...all) + .5;
+  const X = i => 4 + i * (w - R - 8) / (n - 1), Y = v => padT + (h - padT - padB) * (hi - v) / (hi - lo);
+  yAxis(c, w, h, lo, hi, padT, padB, v => (v >= 100 ? '+' : '') + fr(v - 100, 0) + ' %', R);
+  c.fillStyle = V('--t4'); c.textAlign = 'center'; for (let i = 0; i < n; i += Math.max(1, Math.ceil(n / 6))) c.fillText(fd(eqD[idx(i)]), X(i), h - 5);
+  if (eqOn[2]){ c.beginPath(); for (let i = 0; i < n; i++) c.lineTo(X(i), Y(eq.hi[idx(i)])); for (let i = n - 1; i >= 0; i--) c.lineTo(X(i), Y(eq.lo[idx(i)])); c.fillStyle = 'rgba(79,124,255,.10)'; c.fill(); }
+  if (eqOn[1]){ c.beginPath(); for (let i = 0; i < n; i++) c.lineTo(X(i), Y(eq.b[idx(i)])); c.strokeStyle = '#8b93a7'; c.lineWidth = 1.5; c.setLineDash([4, 3]); c.stroke(); c.setLineDash([]); }
+  if (eqOn[0]){ const g = c.createLinearGradient(0, padT, 0, h - padB); g.addColorStop(0, 'rgba(79,124,255,.28)'); g.addColorStop(1, 'rgba(79,124,255,0)');
+    c.beginPath(); for (let i = 0; i < n; i++) c.lineTo(X(i), Y(eq.p[idx(i)])); c.lineTo(X(n-1), h - padB); c.lineTo(X(0), h - padB); c.fillStyle = g; c.fill();
+    c.beginPath(); for (let i = 0; i < n; i++) c.lineTo(X(i), Y(eq.p[idx(i)])); c.strokeStyle = V('--ac'); c.lineWidth = 2; c.stroke();
+    const lx = X(n-1), ly = Y(eq.p[EQN-1]); c.fillStyle = V('--ac'); c.beginPath(); c.arc(lx, ly, 3.5, 0, 7); c.fill();
+    c.beginPath(); c.roundRect(w - R + 2, ly - 9, R - 4, 18, 4); c.fill(); c.fillStyle = '#fff'; c.textAlign = 'left'; c.font = '600 11px ' + V('--m'); c.fillText('+' + fr(eq.p[EQN-1] - 100, 1) + '%', w - R + 6, ly + 4); }
+  const tip = $('#eqT');
+  if (hv >= 0){ const x = X(hv); c.strokeStyle = V('--t4'); c.lineWidth = 1; c.setLineDash([3, 3]); c.beginPath(); c.moveTo(x, padT); c.lineTo(x, h - padB); c.stroke(); c.setLineDash([]);
+    if (eqOn[0]){ c.fillStyle = V('--s1'); c.strokeStyle = V('--ac'); c.lineWidth = 2; c.beginPath(); c.arc(x, Y(eq.p[idx(hv)]), 4, 0, 7); c.fill(); c.stroke(); }
+    const j = idx(hv); tip.style.display = 'block'; tip.style.left = (x > w / 2 ? x - 200 : x + 14) + 'px'; tip.style.top = '10px';
+    tip.innerHTML = `<div class="h">${eqD[j].toLocaleDateString('fr-FR', {weekday: 'long', day: 'numeric', month: 'long'})}</div>
+      <div class="rw"><span><i style="background:var(--ac)"></i>Portefeuille</span><b class="num">${fr(eq.p[j] * 200, 0)} €</b></div>
+      <div class="rw"><span><i style="background:#8b93a7"></i>ETF IWM</span><b class="num">${eq.b[j] >= 100 ? '+' : ''}${fr(eq.b[j] - 100, 1)} %</b></div>
+      <div class="rw"><span class="t3">Excès</span><b class="num ${eq.p[j] >= eq.b[j] ? 'up' : 'dn'}">${eq.p[j] >= eq.b[j] ? '+' : ''}${fr(eq.p[j] - eq.b[j], 1)} pts</b></div>`; } else tip.style.display = 'none';
+  const dd = cv($('#ddC')); let pk = 0; const D = eq.p.slice(eqFrom).map(v => (pk = Math.max(pk, v), (v / pk - 1) * 100)); const mn = Math.min(-8, ...D);
+  dd.c.strokeStyle = V('--b1'); dd.c.beginPath(); dd.c.moveTo(0, 2.5); dd.c.lineTo(dd.w - R, 2.5); dd.c.stroke();
+  dd.c.beginPath(); D.forEach((v, i) => dd.c.lineTo(X(i), 2 + (dd.h - 4) * v / mn)); dd.c.lineTo(X(n-1), 2); dd.c.lineTo(X(0), 2); dd.c.fillStyle = 'rgba(246,70,93,.16)'; dd.c.fill();
+  dd.c.beginPath(); D.forEach((v, i) => dd.c.lineTo(X(i), 2 + (dd.h - 4) * v / mn)); dd.c.strokeStyle = V('--dn'); dd.c.lineWidth = 1.2; dd.c.stroke();
+  dd.c.fillStyle = V('--t4'); dd.c.font = '11px ' + V('--m'); dd.c.fillText('0 %', dd.w - R + 8, 12); dd.c.fillText(fr(mn, 0) + ' %', dd.w - R + 8, dd.h - 3); }
+$('#eqC').onmousemove = e => { const r = e.target.getBoundingClientRect(), n = EQN - eqFrom; drawEq(Math.max(0, Math.min(n - 1, Math.round((e.clientX - r.left - 4) / ((r.width - 60) / (n - 1)))))); };
+$('#eqC').onmouseleave = () => drawEq();
+$$('#eqLgd span').forEach(s => s.onclick = () => { eqOn[s.dataset.k] ^= 1; s.classList.toggle('off'); drawEq(); });
+$$('[data-range="eq"] button').forEach((b, i) => b.onclick = () => { $$('[data-range="eq"] button').forEach(x => x.classList.toggle('on', x === b)); eqFrom = [EQN - 21, Math.max(0, EQN - 63), 0][i]; drawEq(); });
 
-function bars(){ const [x, w, h] = setup(document.getElementById('bars')); const d = [['< 50', -0.8], ['50-65', 0.4], ['65-80', 1.9], ['> 80', 3.6]];
-  const pad = 20, Y = v => h/2 - v * (h/2 - pad) / 4, bw = (w - 40) / d.length;
-  x.strokeStyle = css('--line'); x.beginPath(); x.moveTo(0, h/2); x.lineTo(w, h/2); x.stroke();
-  d.forEach(([l, v], i) => { x.fillStyle = v >= 0 ? css('--up') : css('--down'); x.fillRect(20 + i*bw + bw*.2, Math.min(Y(v), h/2), bw*.6, Math.abs(Y(v) - h/2));
-    x.fillStyle = css('--muted'); x.font = '11px sans-serif'; x.fillText('score ' + l, 20 + i*bw + bw*.2, h - 4); x.fillText((v > 0 ? '+' : '') + v + ' pts', 20 + i*bw + bw*.2, Math.min(Y(v), h/2) - 4); }); }
+const PXN = 260; const pxD = days(PXN); seed = 21; const bars = []; let cl = 30;
+for (let i = 0; i < PXN; i++){ const dr = i < 205 ? -.0028 : i < 225 ? .0005 : .0042; const o = cl * (1 + (rnd() - .5) * .012); cl = o * (1 + dr + (rnd() - .5) * .04);
+  bars.push({o, c: cl, h: Math.max(o, cl) * (1 + rnd() * .018), l: Math.min(o, cl) * (1 - rnd() * .018), v: .5 + rnd() + (i > 228 ? 1.2 : 0)}); }
+{ const kk = 18.65 / bars[PXN-1].c; bars.forEach(b => { b.o *= kk; b.c *= kk; b.h *= kk; b.l *= kk; }); }
+const MARK = {[PXN-8]: {up: 1, who: 'A. Modèle · Administratrice', amt: '171 k$', px: '17,10 $'}, [PXN-4]: {up: 1, who: 'M. Fictif · CFO', amt: '411 k$', px: '17,85 $'}, [PXN-2]: {up: 1, who: 'J. Exemple · CEO', amt: '819 k$', px: '18,20 $'}, [PXN-85]: {up: 0, who: 'M. Fictif · CFO', amt: '95 k$', px: '23,70 $'}};
+let pxFrom = PXN - 126;
+function drawPx(hv = -1){ const el = $('#pxC'), {c, w, h} = cv(el), R = 58, padT = 30, volH = 56, padB = 22; const n = PXN - pxFrom, B = bars.slice(pxFrom);
+  const lo = Math.min(...B.map(b => b.l)) * .985, hi = Math.max(...B.map(b => b.h)) * 1.01, ph = h - volH - padB;
+  const bw = (w - R - 8) / n, X = i => 4 + i * bw + bw / 2, Y = v => padT + (ph - padT) * (hi - v) / (hi - lo);
+  yAxis(c, w, ph + 8, lo, hi, padT, 8, v => fr(v), R);
+  c.fillStyle = V('--t4'); c.textAlign = 'center'; c.font = '11px ' + V('--m'); for (let i = 0; i < n; i += Math.ceil(n / 7)) c.fillText(fd(pxD[pxFrom + i]), X(i), h - 5);
+  const vmax = Math.max(...B.map(b => b.v));
+  B.forEach((b, i) => { const up = b.c >= b.o, col = up ? V('--up') : V('--dn');
+    c.fillStyle = up ? 'rgba(22,199,132,.25)' : 'rgba(246,70,93,.25)'; const vh = (volH - 6) * b.v / vmax; c.fillRect(X(i) - bw * .36, h - padB - vh, bw * .72, vh);
+    c.strokeStyle = col; c.lineWidth = 1; c.beginPath(); c.moveTo(Math.round(X(i)) + .5, Y(b.h)); c.lineTo(Math.round(X(i)) + .5, Y(b.l)); c.stroke();
+    c.fillStyle = col; const y1 = Y(Math.max(b.o, b.c)), y2 = Y(Math.min(b.o, b.c)); c.fillRect(X(i) - bw * .36, y1, Math.max(1, bw * .72), Math.max(1, y2 - y1)); });
+  c.beginPath(); B.forEach((b, i) => { const j = pxFrom + i, s = bars.slice(Math.max(0, j - 19), j + 1); const m = s.reduce((a, x) => a + x.c, 0) / s.length; i ? c.lineTo(X(i), Y(m)) : c.moveTo(X(i), Y(m)); }); c.strokeStyle = 'rgba(167,139,250,.85)'; c.lineWidth = 1.3; c.stroke();
+  Object.entries(MARK).forEach(([j, m]) => { const i = j - pxFrom; if (i < 0) return; const b = bars[j]; const y = m.up ? Y(b.l) + 14 : Y(b.h) - 14;
+    c.fillStyle = m.up ? V('--up') : V('--dn'); c.beginPath(); if (m.up){ c.moveTo(X(i), y - 6); c.lineTo(X(i) - 6, y + 4); c.lineTo(X(i) + 6, y + 4); } else { c.moveTo(X(i), y + 6); c.lineTo(X(i) - 6, y - 4); c.lineTo(X(i) + 6, y - 4); } c.fill(); });
+  const ly = Y(19); c.strokeStyle = V('--wa'); c.setLineDash([5, 4]); c.beginPath(); c.moveTo(0, ly); c.lineTo(w - R, ly); c.stroke(); c.setLineDash([]);
+  c.font = '600 11px ' + V('--m'); c.textAlign = 'left';
+  c.fillStyle = V('--wa'); c.beginPath(); c.roundRect(w - R + 2, ly - 9, R - 4, 18, 4); c.fill(); c.fillStyle = '#1a1300'; c.fillText('19,00', w - R + 8, ly + 4);
+  const last = bars[PXN-1], lpy = Y(last.c); c.fillStyle = V('--up'); c.beginPath(); c.roundRect(w - R + 2, lpy - 9 + 20, R - 4, 18, 4); c.fill(); c.fillStyle = '#04261a'; c.fillText(fr(last.c), w - R + 8, lpy + 24);
+  const sel = hv >= 0 ? hv : n - 1, sb = B[sel];
+  $('#ohlc').innerHTML = `<span>${fd(pxD[pxFrom + sel])}</span><span>O <b>${fr(sb.o)}</b></span><span>H <b>${fr(sb.h)}</b></span><span>B <b>${fr(sb.l)}</b></span><span>C <b class="${sb.c >= sb.o ? 'up' : 'dn'}">${fr(sb.c)}</b></span>`;
+  const tip = $('#pxT');
+  if (hv >= 0){ const x = X(hv); c.strokeStyle = V('--t4'); c.lineWidth = 1; c.setLineDash([3, 3]); c.beginPath(); c.moveTo(x, padT - 8); c.lineTo(x, h - padB); c.stroke(); c.setLineDash([]);
+    const m = MARK[pxFrom + hv]; if (m){ tip.style.display = 'block'; tip.style.left = (x > w / 2 ? x - 230 : x + 14) + 'px'; tip.style.top = '40px';
+      tip.innerHTML = `<div class="h">${m.up ? 'Achat' : 'Vente'} · Form 4 publié le ${fd(pxD[pxFrom + hv])}</div><div style="margin-bottom:3px"><b>${m.who}</b></div><div class="rw"><span class="t3">Montant</span><b class="num">${m.amt}</b></div><div class="rw"><span class="t3">Prix payé</span><b class="num">${m.px}</b></div>`; } else tip.style.display = 'none'; } else tip.style.display = 'none'; }
+$('#pxC').onmousemove = e => { const r = e.target.getBoundingClientRect(), n = PXN - pxFrom; let i = Math.floor((e.clientX - r.left - 4) / ((r.width - 66) / n)); i = Math.max(0, Math.min(n - 1, i));
+  for (let d = -2; d <= 2; d++) if (MARK[pxFrom + i + d]) { i += d; break; } drawPx(i); };
+$('#pxC').onmouseleave = () => drawPx();
+$$('[data-range="px"] button').forEach((b, i) => b.onclick = () => { $$('[data-range="px"] button').forEach(x => x.classList.toggle('on', x === b)); pxFrom = PXN - [22, 64, 126, 252][i]; drawPx(); });
 
-function vol(){ const [x, w, h] = setup(document.getElementById('vol')); const n = 40, pad = 10, bw = (w - 20) / n;
-  for (let i = 0; i < n; i++){ const v = 150 + rnd() * 120 + (i % 5 === 4 ? -60 : 0); x.fillStyle = i === n - 1 ? css('--accent') : '#3a4252';
-    x.fillRect(10 + i*bw + 1, h - pad - v/3, bw - 2, v/3); }
-  x.strokeStyle = css('--warn'); x.setLineDash([3, 3]); x.beginPath(); x.moveTo(10, h - pad - 70/3); x.lineTo(w - 10, h - pad - 70/3); x.stroke(); }
+$('#factors').innerHTML = [['Cluster : 3 personnes dont CEO et CFO', 30, 30], ['Achat opportuniste', 18, 20], ['Montant 1,4 M$, 6 % de la détention', 16, 20], ['Cours −31 % sur 6 mois', 12, 15], ['Historique du CEO favorable', 10, 10], ['Déjà +2,5 % depuis le prix payé', -2, 10]]
+  .map(([l, v, mx]) => `<div class="factor"><span class="t2" style="font-size:12.5px">${l}</span><div class="fb"><i style="width:${Math.abs(v) / mx * 100}%;background:${v >= 0 ? 'linear-gradient(90deg,#4f7cff,#16c784)' : V('--dn')}"></i></div><b class="num r ${v >= 0 ? 'up' : 'dn'}">${v > 0 ? '+' : ''}${v}</b></div>`).join('') +
+  `<div class="factor" style="border:0;padding-top:12px"><b>Score total</b><span></span><b class="num r" style="font-size:15px">84</b></div><div class="mini" style="line-height:1.5">Exclusions vérifiées : pas de plan 10b5-1 · ni options ni actions gratuites · capitalisation ≥ 50 M$ · volume ≥ 100 k$ par jour</div>`;
 
-const sig = [['ACMR','US','Acme Robotics','CEO + CFO + adm.','1,4 M$','84','suivre'],['DEMO','FR','Démo Industries','PDG (holding)','820 k€','77','suivre'],
-  ['QWRT','US','Qwerty Software','Administrateur ×2','310 k$','61','sous le seuil'],['LORM','FR','Lorem Énergie','DG délégué','140 k€','55','sous le seuil'],['IPSM','US','Ipsum Bank','Administrateur','120 k$','49','sous le seuil']];
-const row = s => `<tr><td><b>${s[0]}</b></td><td class="muted">${s[1]}</td><td>${s[2]}</td><td>${s[3]}</td><td class="r">${s[4]}</td><td class="r score ${+s[5] >= 70 ? 'up' : ''}">${s[5]}</td><td><span class="tag ${s[6] === 'suivre' ? 'buy' : ''}">${s[6]}</span></td></tr>`;
-const head = '<tr><th>Ticker</th><th>Pays</th><th>Société</th><th>Acheteurs</th><th class="r">Montant</th><th class="r">Score</th><th>Décision</th></tr>';
-document.getElementById('sigtable').innerHTML = head + sig.map(row).join('');
-document.getElementById('sigtable2').innerHTML = head + sig.concat(sig.slice(2)).map(row).join('');
+function drawBars(){ const {c, w, h} = cv($('#barC')); const d = [['< 50', -.8, 412], ['50–60', .3, 288], ['60–70', 1.1, 171], ['70–80', 2.6, 102], ['≥ 80', 4.9, 58]];
+  const padT = 22, padB = 42, R = 44, mx = 6, mn = -2, Y = v => padT + (h - padT - padB) * (mx - v) / (mx - mn), bw = (w - R - 10) / d.length;
+  yAxis(c, w, h, mn, mx, padT, padB, v => (v > 0 ? '+' : '') + fr(v, 0) + ' %', R);
+  c.strokeStyle = V('--t4'); c.beginPath(); c.moveTo(0, Y(0)); c.lineTo(w - R, Y(0)); c.stroke();
+  d.forEach(([l, v, n], i) => { const x = 6 + i * bw + bw * .24, ww = bw * .52; const g = c.createLinearGradient(0, Y(Math.max(v, 0)), 0, Y(Math.min(v, 0)));
+    g.addColorStop(0, v >= 0 ? '#16c784' : 'rgba(246,70,93,.4)'); g.addColorStop(1, v >= 0 ? 'rgba(22,199,132,.35)' : '#f6465d'); c.fillStyle = g;
+    const y0 = Y(Math.max(v, 0)), hh = Math.abs(Y(v) - Y(0)); c.beginPath(); c.roundRect(x, y0, ww, hh, 4); c.fill();
+    c.fillStyle = V('--t1'); c.font = '600 12px ' + V('--m'); c.textAlign = 'center'; c.fillText((v > 0 ? '+' : '') + fr(v, 1) + ' %', x + ww / 2, v >= 0 ? y0 - 7 : y0 + hh + 15);
+    c.fillStyle = V('--t2'); c.font = '500 11.5px ' + V('--f'); c.fillText('score ' + l, x + ww / 2, h - 22); c.fillStyle = V('--t4'); c.font = '11px ' + V('--f'); c.fillText(n + ' événements', x + ww / 2, h - 7); }); }
+const MO = ['Janv.','Févr.','Mars','Avr.','Mai','Juin','Juil.','Août','Sept.','Oct.','Nov.','Déc.'];
+const HEAT = {'2026 papier': [null,null,null,null,null,null,null,null,null,null,[6.85,2.1],[2.2,1.0]], '2026 backtest': [[1.2,.4],[-.8,-.3],[3.1,1.2],[.4,-.6],[2.2,.8],[-1.9,-1.1],[1.4,.2],[.9,.5],[3.4,1.5],[-2.1,-1.3],[4.0,1.4],[1.0,.3]], '2025 backtest': [[2.5,1.1],[-1.2,-.4],[-4.1,-.9],[3.3,1.8],[.8,.1],[1.9,.6],[-.6,-.8],[2.7,1.2],[.2,-.3],[1.6,.9],[3.1,1.6],[-.4,-.2]]};
+$('#heat').innerHTML = '<tr><td></td>' + MO.map(m => `<td><div style="height:auto;color:var(--t3);font:500 11px var(--f)">${m}</div></td>`).join('') + '<td><div style="height:auto;color:var(--t3);font:600 11px var(--f)">Année</div></td></tr>' +
+  Object.entries(HEAT).map(([y, a]) => { let tot = 1; a.forEach(v => v && (tot *= 1 + v[0] / 100));
+    return `<tr><td style="padding-right:12px;color:var(--t2);font:500 12px var(--f);white-space:nowrap">${y}</td>` + a.map(v => { if (!v) return '<td><div style="background:var(--s2);color:var(--t4)">—</div></td>';
+      const al = Math.min(.55, Math.abs(v[0]) / 8 + .08); return `<td><div style="background:${v[0] >= 0 ? `rgba(22,199,132,${al})` : `rgba(246,70,93,${al})`};color:#fff">${v[0] > 0 ? '+' : ''}${fr(v[0], 1)}<span style="opacity:.6;font-weight:500;margin-left:3px">(${v[1] > 0 ? '+' : ''}${fr(v[1], 1)})</span></div></td>`; }).join('') +
+      `<td><div style="background:var(--s3);color:${tot >= 1 ? V('--up') : V('--dn')}">${tot >= 1 ? '+' : ''}${fr((tot - 1) * 100, 1)} %</div></td></tr>`; }).join('');
 
-const drawn = {};
-function draw(id){ if (drawn[id]) return; drawn[id] = 1; ({cockpit: equity, fiche: candles, perf: bars, sante: vol})[id]?.(); }
-document.querySelectorAll('nav button').forEach(b => b.onclick = () => {
-  document.querySelectorAll('nav button').forEach(x => x.classList.toggle('on', x === b));
-  document.querySelectorAll('.screen').forEach(s => s.classList.toggle('on', s.id === b.dataset.s)); draw(b.dataset.s); });
-const start = document.querySelector(`nav button[data-s="${location.hash.slice(1)}"]`);
-if (start) start.click(); else draw('cockpit');
+function drawCar(hv = -1){ const {c, w, h} = cv($('#carC')); const n = 250, padT = 10, padB = 22, R = 48; const m = [], lo = [], hi = [];
+  for (let i = 0; i < n; i++){ const t = i + 1, base = 1.9 * (1 - Math.exp(-t / 3)) + .006 * t; m.push(base); const se = .3 + .013 * t; hi.push(base + se); lo.push(base - se); }
+  const mn = -2, mx = 8, X = i => 4 + i * (w - R - 8) / (n - 1), Y = v => padT + (h - padT - padB) * (mx - v) / (mx - mn);
+  yAxis(c, w, h, mn, mx, padT, padB, v => (v > 0 ? '+' : '') + fr(v, 0) + ' %', R);
+  c.strokeStyle = V('--t4'); c.beginPath(); c.moveTo(0, Y(0)); c.lineTo(w - R, Y(0)); c.stroke();
+  c.beginPath(); for (let i = 0; i < n; i++) c.lineTo(X(i), Y(hi[i])); for (let i = n - 1; i >= 0; i--) c.lineTo(X(i), Y(lo[i])); c.fillStyle = 'rgba(139,92,246,.16)'; c.fill();
+  c.beginPath(); for (let i = 0; i < n; i++) c.lineTo(X(i), Y(m[i])); c.strokeStyle = V('--vi'); c.lineWidth = 2; c.stroke();
+  c.font = '11px ' + V('--m'); [[20, '1 mois'], [62, '3 mois'], [125, '6 mois'], [249, '12 mois']].forEach(([i, l]) => { c.fillStyle = V('--t4'); c.textAlign = i === 249 ? 'right' : 'center'; c.fillText(l, X(i), h - 5); });
+  c.strokeStyle = 'rgba(245,184,61,.6)'; c.setLineDash([3, 3]); c.beginPath(); c.moveTo(X(62), padT); c.lineTo(X(62), h - padB); c.stroke(); c.setLineDash([]);
+  c.fillStyle = V('--wa'); c.textAlign = 'left'; c.font = '500 11px ' + V('--f'); c.fillText('horizon primaire (pré-enregistré)', X(62) + 6, padT + 12);
+  const tip = $('#carT'); if (hv >= 0){ const x = X(hv); c.strokeStyle = V('--t3'); c.lineWidth = 1; c.beginPath(); c.moveTo(x, padT); c.lineTo(x, h - padB); c.stroke();
+    tip.style.display = 'block'; tip.style.left = (x > w / 2 ? x - 196 : x + 12) + 'px'; tip.style.top = '30px';
+    tip.innerHTML = `<div class="h">J+${hv + 1} après publication</div><div class="rw"><span>Excès moyen</span><b class="num">+${fr(m[hv])} %</b></div><div class="rw"><span class="t3">IC 90 %</span><b class="num t2">[${fr(lo[hv], 1)} ; ${fr(hi[hv], 1)}]</b></div>`; } else tip.style.display = 'none'; }
+$('#carC').onmousemove = e => { const r = e.target.getBoundingClientRect(); drawCar(Math.max(0, Math.min(249, Math.round((e.clientX - r.left - 4) / ((r.width - 56) / 249))))); };
+$('#carC').onmouseleave = () => drawCar();
+function drawPl(){ const {c, w, h} = cv($('#plC')); seed = 77; const bins = new Array(30).fill(0);
+  for (let i = 0; i < 1000; i++){ let s = 0; for (let k = 0; k < 6; k++) s += rnd(); const v = (s - 3) * 1.1 + .2; const b = Math.floor((v + 3) / 7 * 30); if (b >= 0 && b < 30) bins[b]++; }
+  const padB = 24, padT = 50, R = 10, mxb = Math.max(...bins), bw = (w - R - 8) / 30, X = v => 4 + (v + 3) / 7 * (w - R - 8);
+  bins.forEach((b, i) => { const hh = (h - padB - padT) * b / mxb; c.fillStyle = 'rgba(139,147,167,.42)'; c.beginPath(); c.roundRect(4 + i * bw + 1, h - padB - hh, bw - 2, hh, 2); c.fill(); });
+  c.strokeStyle = V('--b2'); c.beginPath(); c.moveTo(0, h - padB + .5); c.lineTo(w, h - padB + .5); c.stroke();
+  c.fillStyle = V('--t4'); c.font = '11px ' + V('--m'); c.textAlign = 'center'; [-2, 0, 2, 4].forEach(v => c.fillText((v > 0 ? '+' : '') + v + ' %', X(v), h - 6));
+  const ox = X(3.4); c.strokeStyle = V('--up'); c.lineWidth = 2; c.beginPath(); c.moveTo(ox, padT - 18); c.lineTo(ox, h - padB); c.stroke();
+  c.fillStyle = V('--up'); c.textAlign = 'right'; c.font = '600 12px ' + V('--f'); c.fillText('Stratégie +3,4 %', ox - 8, padT - 22 + 12);
+  c.fillStyle = V('--t3'); c.font = '11.5px ' + V('--f'); c.textAlign = 'left'; c.fillText('Placebos : moyenne +0,2 %', 8, 16); c.fillText('p = 0,004 · 4 placebos sur 1 000 font mieux', 8, 32); }
+
+const COL = [['SEC · flux Atom', 'il y a 4 min', '214 Form 4 hier'], ['AMF · BDIF', 'hier 18:07', '18 déclarations · 0 erreur'], ['Prix', '07:30', '1 912 titres · 3 trous'], ['Rapport du matin', '07:45', 'livré · 2 réponses']];
+function hbars(s, n = 30){ seed = s; return Array.from({length: n}, () => { const r = rnd(); return `<i class="${r > .97 ? 'e' : r > .9 ? 'w' : ''}" style="height:${60 + r * 40}%"></i>`; }).join(''); }
+$('#healthCards').innerHTML = COL.map(([n, t, d], i) => `<div class="card kpi"><div class="l"><span class="dot on"></span>${n}</div><div class="v" style="font-size:16px">Opérationnel</div><div class="d">${t} · ${d}</div><div class="hb" style="margin-top:12px">${hbars(i + 3)}</div><div class="mini" style="display:flex;justify-content:space-between;margin-top:4px"><span>30 jours</span><span>${['99,9', '99,7', '100', '100'][i]} % disponible</span></div></div>`).join('');
+$('#cpHealth').innerHTML = COL.map(([n, t, d], i) => `<div class="list-row"><span class="dot on"></span><div style="flex:1;min-width:0"><div style="font-weight:500">${n}</div><div class="mini">${d}</div></div><div class="hb" style="width:84px;height:18px">${hbars(i + 3, 14)}</div><span class="mini num" style="width:70px;text-align:right">${t}</span></div>`).join('');
+$('#log').innerHTML = [['07:45', 'Rapport du matin envoyé · 3 décisions', 'on'], ['07:30', 'Prix mis à jour · 1 912 titres', 'on'], ['02:41', 'SEC · 214 Form 4, 46 achats, 5 signaux', 'on'], ['hier 18:07', 'AMF · 18 déclarations lues, 0 erreur', 'on'], ['hier 14:12', 'SEC · réponse lente (2,4 s), reprise réussie', 'wa'], ['12/12', 'Rapprochement trimestriel SEC : 0,4 % d\'écart', 'wa']]
+  .map(([t, m, s]) => `<div class="list-row"><span class="dot ${s}"></span><div style="flex:1;font-size:12.5px">${m}</div><span class="mini num" style="white-space:nowrap">${t}</span></div>`).join('');
+function drawVol(){ const {c, w, h} = cv($('#volC')); seed = 9; const n = 60, padB = 22, padT = 6, R = 44, bw = (w - R - 8) / n, X = i => 4 + i * bw;
+  const vals = Array.from({length: n}, (_, i) => { const d = pxD[PXN - n + i]; return (d.getDay() === 1 ? 160 : 230) + rnd() * 90; }); const mx = 400, Y = v => padT + (h - padT - padB) * (1 - v / mx);
+  yAxis(c, w, h, 0, mx, padT, padB, v => fr(v, 0), R);
+  c.fillStyle = 'rgba(139,147,167,.09)'; c.fillRect(0, Y(340), w - R, Y(130) - Y(340));
+  vals.forEach((v, i) => { c.fillStyle = i === n - 1 ? V('--ac') : 'rgba(79,124,255,.38)'; c.beginPath(); c.roundRect(X(i) + 1, Y(v), bw - 2, Y(0) - Y(v), 2); c.fill(); });
+  c.fillStyle = V('--t4'); c.textAlign = 'center'; c.font = '11px ' + V('--m'); for (let i = 0; i < n; i += 10) c.fillText(fd(pxD[PXN - n + i]), X(i) + bw / 2, h - 5); }
+
+const TITLES = {cockpit: 'Cockpit', signaux: 'Signaux', positions: 'Positions', fiche: 'Fiche valeur <span>/ ACMR</span>', perf: 'Performance', backtests: 'Backtests', sante: 'Santé du système'};
+const DRAW = {cockpit: () => drawEq(), signaux: renderSig, fiche: () => drawPx(), perf: drawBars, backtests: () => { drawCar(); drawPl(); }, sante: drawVol};
+function go(id){ if (!id || !TITLES[id]) return; $$('.nav a').forEach(a => a.classList.toggle('on', a.dataset.s === id)); $$('.screen').forEach(s => s.classList.toggle('on', s.id === id));
+  $('#crumb').innerHTML = TITLES[id]; $('#main').scrollTop = 0; closeAll(); DRAW[id]?.(); history.replaceState(null, '', '#' + id); }
+function bindGo(){ $$('[data-go]').forEach(el => { if (el.dataset.go) el.onclick = () => go(el.dataset.go); }); }
+$$('.nav a').forEach(a => a.onclick = () => go(a.dataset.s));
+function closeAll(){ $('#drw').classList.remove('on'); $('#ov').classList.remove('on'); $('#pal').classList.remove('on'); }
+$('#openTg').onclick = () => { $('#drw').classList.add('on'); $('#ov').classList.add('on'); };
+$('#closeTg').onclick = closeAll; $('#ov').onclick = closeAll;
+$('#openPal').onclick = () => { $('#pal').classList.add('on'); $('#ov').classList.add('on'); $('#palIn').focus(); };
+addEventListener('keydown', e => { if ((e.metaKey || e.ctrlKey) && e.key === 'k'){ e.preventDefault(); $('#openPal').click(); } if (e.key === 'Escape') closeAll(); });
+$$('.seg').forEach(s => { if (!s.dataset.range) s.querySelectorAll('button').forEach(b => b.addEventListener('click', () => s.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)))); });
+addEventListener('resize', () => DRAW[$('.screen.on').id]?.());
+renderSig(); bindGo();
+const h0 = location.hash.slice(1); if (h0 === 'telegram'){ go('cockpit'); $('#openTg').click(); } else go(TITLES[h0] ? h0 : 'cockpit');
 </script>
 </body>
 </html>

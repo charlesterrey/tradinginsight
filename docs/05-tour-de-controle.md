@@ -2,6 +2,8 @@
 
 *12/12/2026. Demande de Charles : une interface pour piloter tout le système et l'historique de performance, « un peu comme TradingView », plus des alertes Telegram ou un rapport quotidien du matin. Maquette visuelle : [`docs/maquette/tour-de-controle.html`](maquette/tour-de-controle.html), avec des données fictives.*
 
+*v2 de la maquette (12/12/2026), niveau produit : barre latérale, palette de commandes ⌘K, frise des étapes et portes, courbe avec bande du backtest, réticule et infobulles, sous-graphe de perte, chandeliers avec volume, moyenne 20 j et marqueurs des déclarations, décomposition du score, filtres et tris des signaux, carte de chaleur mensuelle, placebo, santé à 30 jours, rapport Telegram en tiroir. Captures : [cockpit](maquette/cockpit.png), [fiche valeur](maquette/fiche-valeur.png), [signaux](maquette/signaux.png), [performance](maquette/performance.png).*
+
 ## 1. Le rôle de chaque canal
 
 | Canal | Rôle | Quand |
