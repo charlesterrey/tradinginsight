@@ -9,7 +9,7 @@ Projet personnel de Charles, sans rapport avec TerraGrow : rien ne va dans Share
   3. `docs/02-design.md` ;
   4. `docs/05-tour-de-controle.md` ;
   5. `docs/03-decisions.md`.
-- **Prochaine étape : étape 1, test éliminatoire** (15 h au maximum, données SEC + Yahoo, une seule configuration, porte E1 : excès brut ≥ 4 %/an, sinon arrêt). Bloquée par les questions 1 à 3 de `docs/03-decisions.md`.
+- **Reprise : lire `docs/passation-etape1.md`.** Prochaine étape : étape 1, test éliminatoire** (15 h au maximum, données SEC + Yahoo, une seule configuration, porte E1 : excès brut ≥ 4 %/an, sinon arrêt). Bloquée par les questions 1 à 3 de `docs/03-decisions.md`.
 
 ## Règles du projet
 - **Aucun ordre de bourse** passé par le programme. Il alerte, Charles décide.
