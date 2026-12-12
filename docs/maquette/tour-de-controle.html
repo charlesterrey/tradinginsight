@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>tradinginsight · tour de contrôle (maquette)</title>
+<style>
+  :root{
+    --bg:#0f1218; --panel:#161a22; --panel2:#1c212b; --line:#2a303c; --text:#d7dbe3; --muted:#8a93a5;
+    --up:#26a69a; --down:#ef5350; --accent:#2962ff; --warn:#f0b429; --band:rgba(41,98,255,.12);
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font:13px/1.45 -apple-system,BlinkMacSystemFont,"Inter","Segoe UI",sans-serif}
+  .demo{background:#3a2a00;color:#ffd87a;text-align:center;padding:6px;font-size:12px;letter-spacing:.02em}
+  .app{display:grid;grid-template-columns:200px 1fr 330px;min-height:calc(100vh - 29px)}
+  nav{background:var(--panel);border-right:1px solid var(--line);padding:14px 10px}
+  .brand{font-weight:600;font-size:15px;padding:4px 8px 14px}
+  .brand small{display:block;color:var(--muted);font-weight:400;font-size:11px}
+  nav button{display:flex;align-items:center;gap:8px;width:100%;background:none;border:0;color:var(--muted);padding:8px;border-radius:6px;font:inherit;cursor:pointer;text-align:left}
+  nav button:hover{background:var(--panel2);color:var(--text)}
+  nav button.on{background:var(--panel2);color:#fff}
+  nav .sep{border-top:1px solid var(--line);margin:12px 0}
+  nav .mode{font-size:11px;color:var(--muted);padding:0 8px}
+  nav .mode b{color:var(--warn)}
+  main{padding:16px 18px;overflow:auto}
+  h1{font-size:16px;font-weight:600;margin:0 0 12px}
+  h2{font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin:0 0 10px}
+  .grid{display:grid;gap:12px}
+  .kpis{grid-template-columns:repeat(5,1fr)}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px}
+  .kpi .v{font-size:20px;font-weight:600;margin-top:2px}
+  .kpi .s{color:var(--muted);font-size:11px}
+  .up{color:var(--up)} .down{color:var(--down)} .warn{color:var(--warn)} .muted{color:var(--muted)}
+  canvas{width:100%;display:block}
+  table{width:100%;border-collapse:collapse}
+  th{color:var(--muted);font-weight:500;text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);white-space:nowrap;font-size:12px}
+  td{padding:7px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+  td.r,th.r{text-align:right}
+  .tag{display:inline-block;padding:1px 7px;border-radius:10px;font-size:11px;background:var(--panel2);border:1px solid var(--line)}
+  .tag.buy{color:var(--up);border-color:rgba(38,166,154,.4)}
+  .tag.sell{color:var(--down);border-color:rgba(239,83,80,.4)}
+  .tag.ok{color:var(--up)} .tag.ko{color:var(--warn)}
+  .score{font-weight:600}
+  .two{grid-template-columns:2fr 1fr}
+  .two>.card{min-width:0;overflow:hidden}
+  .wrap td{white-space:normal}
+  .screen{display:none} .screen.on{display:block}
+  aside{background:var(--panel);border-left:1px solid var(--line);padding:14px}
+  .tg{background:#0e1621;border-radius:10px;padding:12px 12px 6px;font:12.5px/1.5 -apple-system,sans-serif;white-space:pre-wrap;color:#e6ebf2}
+  .tg .meta{color:#6c7883;font-size:11px;text-align:right}
+  .tgh{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+  .tgh .av{width:28px;height:28px;border-radius:50%;background:var(--accent);display:grid;place-items:center;font-weight:700;font-size:12px}
+  .legend{display:flex;gap:14px;color:var(--muted);font-size:11px;margin-top:6px}
+  .legend i{display:inline-block;width:10px;height:3px;vertical-align:middle;margin-right:4px}
+  .tickerbar{display:flex;gap:16px;align-items:baseline;margin-bottom:8px}
+  .tickerbar .t{font-size:18px;font-weight:600}
+  .tf{display:flex;gap:4px;margin-left:auto}
+  .tf span{padding:2px 8px;border-radius:4px;color:var(--muted);cursor:default}
+  .tf span.on{background:var(--panel2);color:#fff}
+  .gate{display:inline-block;padding:2px 8px;border-radius:4px;font-weight:600;font-size:11px}
+  .gate.pass{background:rgba(38,166,154,.15);color:var(--up)} .gate.fail{background:rgba(239,83,80,.15);color:var(--down)} .gate.wait{background:rgba(240,180,41,.15);color:var(--warn)}
+  .health{grid-template-columns:repeat(4,1fr)}
+  .dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px}
+</style>
+</head>
+<body>
+<div class="demo">MAQUETTE · toutes les données, sociétés et personnes sont fictives · rien n'est construit</div>
+<div class="app">
+  <nav>
+    <div class="brand">tradinginsight<small>tour de contrôle</small></div>
+    <button class="on" data-s="cockpit">◉ Cockpit</button>
+    <button data-s="signaux">⚡ Signaux</button>
+    <button data-s="fiche">▤ Fiche valeur</button>
+    <button data-s="positions">☰ Positions et journal</button>
+    <button data-s="perf">↗ Performance</button>
+    <button data-s="backtests">⚗ Backtests</button>
+    <button data-s="sante">♥ Santé</button>
+    <div class="sep"></div>
+    <div class="mode">Mode : <b>paper trading</b><br>Config : score_v1 · tag cfg-v1<br>Étape 3 · jour 41 / 90</div>
+  </nav>
+
+  <main>
+    <!-- COCKPIT -->
+    <section class="screen on" id="cockpit">
+      <h1>Cockpit · lundi 15 décembre</h1>
+      <div class="grid kpis">
+        <div class="card kpi"><div class="s">Valeur du portefeuille</div><div class="v">21 840 €</div><div class="s up">+0,4 % hier</div></div>
+        <div class="card kpi"><div class="s">Depuis le début</div><div class="v up">+9,2 %</div><div class="s">ETF IWM +6,1 %</div></div>
+        <div class="card kpi"><div class="s">Excès vs ETF</div><div class="v up">+3,1 pts</div><div class="s">dans la bande du backtest</div></div>
+        <div class="card kpi"><div class="s">Pire perte</div><div class="v down">−7,8 %</div><div class="s">backtest : −22 % attendu</div></div>
+        <div class="card kpi"><div class="s">Signaux suivis</div><div class="v">94 %</div><div class="s">17 / 18 · 1 dérogation</div></div>
+      </div>
+      <div class="grid two" style="margin-top:12px">
+        <div class="card">
+          <h2>Portefeuille contre ETF et bande attendue</h2>
+          <canvas id="eq" height="210"></canvas>
+          <div class="legend"><span><i style="background:var(--accent)"></i>portefeuille</span><span><i style="background:#8a93a5"></i>ETF IWM</span><span><i style="background:var(--band);height:8px"></i>bande attendue (backtest, 80 %)</span></div>
+        </div>
+        <div class="card">
+          <h2>À faire aujourd'hui</h2>
+          <table>
+            <tr><td><span class="tag buy">ACHAT</span></td><td><b>ACMR</b> <span class="muted">US</span></td><td class="r">limite 19,00 $</td></tr>
+            <tr><td><span class="tag buy">ACHAT</span></td><td><b>DEMO</b> <span class="muted">FR</span></td><td class="r">limite 31,70 €</td></tr>
+            <tr><td><span class="tag sell">VENTE</span></td><td><b>FCTV</b> <span class="muted">US</span></td><td class="r">échéance 3 mois</td></tr>
+          </table>
+          <h2 style="margin-top:16px">Santé ce matin</h2>
+          <div><span class="dot" style="background:var(--up)"></span>SEC · 214 Form 4 · 02:41</div>
+          <div><span class="dot" style="background:var(--up)"></span>AMF · 18 déclarations · 18:07</div>
+          <div><span class="dot" style="background:var(--up)"></span>Prix · 1 912 titres · 07:30</div>
+          <div><span class="dot" style="background:var(--up)"></span>Rapport du matin envoyé · 07:45</div>
+        </div>
+      </div>
+      <div class="card" style="margin-top:12px">
+        <h2>Signaux du jour</h2>
+        <table id="sigtable"></table>
+      </div>
+    </section>
+
+    <!-- SIGNAUX -->
+    <section class="screen" id="signaux">
+      <h1>Signaux · 30 derniers jours</h1>
+      <div class="card"><table id="sigtable2"></table></div>
+    </section>
+
+    <!-- FICHE VALEUR -->
+    <section class="screen" id="fiche">
+      <div class="tickerbar"><span class="t">ACMR</span><span>Acme Robotics · NASDAQ</span><span class="up">18,65 $ +1,8 %</span><span class="muted">capi 640 M$ · volume moyen 3,1 M$/j</span>
+        <div class="tf"><span>1M</span><span class="on">6M</span><span>1A</span><span>5A</span></div></div>
+      <div class="card">
+        <canvas id="px" height="330"></canvas>
+        <div class="legend"><span><span class="up">▲</span> achat d'un dirigeant (prix payé)</span><span><span class="down">▼</span> vente d'un dirigeant</span><span><i style="background:var(--warn)"></i>notre limite d'entrée</span><span class="muted">Graphiques : TradingView Lightweight Charts dans la version réelle</span></div>
+      </div>
+      <div class="grid two" style="margin-top:12px">
+        <div class="card"><h2>Déclarations</h2>
+          <table>
+            <tr><th>Publiée</th><th>Dirigeant</th><th>Rôle</th><th>Opération</th><th class="r">Montant</th><th class="r">Prix</th></tr>
+            <tr><td>12/12 22:14</td><td>J. Exemple</td><td>CEO</td><td><span class="tag buy">achat</span></td><td class="r">820 k$</td><td class="r">18,20</td></tr>
+            <tr><td>10/12 21:40</td><td>M. Fictif</td><td>CFO</td><td><span class="tag buy">achat</span></td><td class="r">410 k$</td><td class="r">17,85</td></tr>
+            <tr><td>05/12 23:02</td><td>A. Modèle</td><td>Administrateur</td><td><span class="tag buy">achat</span></td><td class="r">170 k$</td><td class="r">17,10</td></tr>
+            <tr><td>14/08 22:31</td><td>M. Fictif</td><td>CFO</td><td><span class="tag sell">vente</span></td><td class="r">95 k$</td><td class="r">22,30</td></tr>
+          </table></div>
+        <div class="card"><h2>Pourquoi ce score (84)</h2>
+          <table class="wrap">
+            <tr><td>Cluster : 3 personnes dont CEO et CFO</td><td class="r up">+30</td></tr>
+            <tr><td>Achat opportuniste (aucun en déc. depuis 3 ans)</td><td class="r up">+18</td></tr>
+            <tr><td>Montant 1,4 M$ · 6 % de la détention</td><td class="r up">+16</td></tr>
+            <tr><td>Cours −31 % sur 6 mois</td><td class="r up">+12</td></tr>
+            <tr><td>Déjà +2,5 % depuis le prix payé</td><td class="r down">−2</td></tr>
+            <tr><td>Historique du CEO : 3 achats, +11 % moyen à 3 mois</td><td class="r up">+10</td></tr>
+          </table></div>
+      </div>
+    </section>
+
+    <!-- POSITIONS -->
+    <section class="screen" id="positions">
+      <h1>Positions et journal</h1>
+      <div class="card"><h2>Ouvertes (8)</h2>
+        <table>
+          <tr><th>Valeur</th><th>Entrée</th><th class="r">Prix backtest</th><th class="r">Prix obtenu</th><th class="r">Écart d'exécution</th><th class="r">Gain</th><th class="r">Groupe comparable</th><th>Échéance</th></tr>
+          <tr><td><b>FCTV</b> US</td><td>15/09</td><td class="r">12,40</td><td class="r">12,52</td><td class="r warn">+1,0 %</td><td class="r up">+14,8 %</td><td class="r">+3,1 %</td><td>15/12 · <span class="tag sell">sortir</span></td></tr>
+          <tr><td><b>XMPL</b> US</td><td>02/10</td><td class="r">41,10</td><td class="r">41,22</td><td class="r">+0,3 %</td><td class="r down">−4,2 %</td><td class="r">−1,0 %</td><td>02/01</td></tr>
+          <tr><td><b>SMPL</b> FR</td><td>21/10</td><td class="r">8,06</td><td class="r">8,10</td><td class="r">+0,5 %</td><td class="r up">+6,1 %</td><td class="r">+2,2 %</td><td>21/01</td></tr>
+          <tr><td><b>TEST</b> US</td><td>04/11</td><td class="r">5,72</td><td class="r">5,81</td><td class="r warn">+1,6 %</td><td class="r up">+2,0 %</td><td class="r">+0,8 %</td><td>04/02</td></tr>
+        </table></div>
+      <div class="card" style="margin-top:12px"><h2>Journal des dérogations (1)</h2>
+        <table><tr><th>Date</th><th>Règle</th><th>Ce qui a été fait</th><th>Raison notée</th></tr>
+        <tr><td>18/11</td><td>Taille fixe 1 000 €</td><td>2 000 € sur TEST</td><td>« conviction forte »</td></tr></table></div>
+    </section>
+
+    <!-- PERFORMANCE -->
+    <section class="screen" id="perf">
+      <h1>Performance</h1>
+      <div class="grid two">
+        <div class="card"><h2>Excès cumulé par tranche de score (papier)</h2><canvas id="bars" height="220"></canvas></div>
+        <div class="card"><h2>Mois par mois</h2>
+          <table><tr><th>Mois</th><th class="r">Portefeuille</th><th class="r">ETF</th><th class="r">Excès</th></tr>
+          <tr><td>Septembre</td><td class="r up">+3,4 %</td><td class="r">+1,9 %</td><td class="r up">+1,5</td></tr>
+          <tr><td>Octobre</td><td class="r down">−2,1 %</td><td class="r down">−0,8 %</td><td class="r down">−1,3</td></tr>
+          <tr><td>Novembre</td><td class="r up">+5,6 %</td><td class="r up">+3,7 %</td><td class="r up">+1,9</td></tr>
+          <tr><td>Décembre</td><td class="r up">+2,1 %</td><td class="r up">+1,2 %</td><td class="r up">+0,9</td></tr></table>
+          <p class="muted" style="margin-top:10px">Avec moins de 30 trades, ces chiffres ne prouvent rien. Ce qui compte : rester dans la bande du backtest et appliquer les règles.</p></div>
+      </div>
+    </section>
+
+    <!-- BACKTESTS -->
+    <section class="screen" id="backtests">
+      <h1>Backtests</h1>
+      <div class="card"><table>
+        <tr><th>Date</th><th>Étape</th><th>Config</th><th>Données</th><th class="r">Événements</th><th class="r">Excès net / an</th><th class="r">IC 90 %</th><th>Porte</th></tr>
+        <tr><td>05/01</td><td>1 · éliminatoire</td><td>e1 · tag cfg-e1</td><td>SEC + Yahoo</td><td class="r">1 284</td><td class="r up">+5,8 %</td><td class="r muted">non calculé</td><td><span class="gate pass">E1 passée</span></td></tr>
+        <tr><td>28/01</td><td>2 · rigoureux</td><td>score_v1 · cfg-v1</td><td>SEC + Norgate</td><td class="r">1 031</td><td class="r up">+3,4 %</td><td class="r">[+0,6 ; +6,1]</td><td><span class="gate pass">E2 passée</span></td></tr>
+        <tr><td>28/01</td><td>2 · placebo</td><td>sociétés appariées</td><td>SEC + Norgate</td><td class="r">1 031 000</td><td class="r">+0,2 %</td><td class="r">[−0,4 ; +0,8]</td><td><span class="gate wait">contrôle</span></td></tr>
+        <tr><td>en cours</td><td>3 · papier</td><td>score_v1</td><td>flux du jour</td><td class="r">18</td><td class="r">—</td><td class="r">—</td><td><span class="gate wait">E3 j41/90</span></td></tr>
+      </table>
+      <p class="muted" style="margin-top:10px">Chiffres inventés pour la maquette : ils ne préjugent pas du résultat réel.</p></div>
+    </section>
+
+    <!-- SANTE -->
+    <section class="screen" id="sante">
+      <h1>Santé du système</h1>
+      <div class="grid health">
+        <div class="card kpi"><div class="s">SEC · flux Atom</div><div class="v up">OK</div><div class="s">dernier passage 07:30 · 214 Form 4 hier</div></div>
+        <div class="card kpi"><div class="s">AMF · BDIF</div><div class="v up">OK</div><div class="s">18:07 · 18 déclarations · 0 erreur de lecture</div></div>
+        <div class="card kpi"><div class="s">Prix</div><div class="v up">OK</div><div class="s">1 912 titres · 3 trous de cotation</div></div>
+        <div class="card kpi"><div class="s">Rapprochement trimestriel SEC</div><div class="v warn">0,4 %</div><div class="s">dépôts du flux absents des TSV</div></div>
+      </div>
+      <div class="card" style="margin-top:12px"><h2>Volume quotidien contre la normale</h2><canvas id="vol" height="160"></canvas></div>
+    </section>
+  </main>
+
+  <aside>
+    <h2>Rapport du matin · Telegram</h2>
+    <div class="tgh"><div class="av">TI</div><div><b>tradinginsight</b><div class="muted" style="font-size:11px">bot</div></div></div>
+<div class="tg">☀️ <b>Rapport du 15/12</b> · papier
+Valeur 21 840 € · hier +0,4 %
+Depuis le début +9,2 % (ETF +6,1 %)
+
+🟢 <b>À ACHETER (2)</b>
+1. ACMR · Acme Robotics (US) · 84
+   CEO + CFO + 1 adm. : 1,4 M$ / 9 j
+   Payé 18,20 $ · dernier 18,65 $
+   ▶ Limite 19,00 $ · 1 000 €
+2. DEMO · Démo Industries (FR) · 77
+   PDG via holding : 820 k€
+   Payé 31,40 € · dernier 31,10 €
+   ▶ Limite 31,70 € · 1 000 €
+
+🔴 <b>À VENDRE (1)</b>
+· FCTV · échéance 3 mois · +14,8 %
+
+👀 3 signaux sous le seuil
+⚠️ XMPL : le CFO a vendu 240 k$
+🩺 SEC ✅ AMF ✅ prix ✅
+<div class="meta">07:45 ✓✓</div></div>
+    <p class="muted" style="font-size:11px;margin-top:10px">Répondre <code>/pris ACMR 18.92</code> ou <code>/passe DEMO</code> enregistre la décision. Aucun signal d'achat n'est envoyé en instantané.</p>
+  </aside>
+</div>
+
+<script>
+// Données fictives générées (graine fixe) pour la maquette.
+let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+
+function setup(c){ const r = devicePixelRatio || 1, w = c.clientWidth, h = +c.getAttribute('height');
+  c.width = w * r; c.height = h * r; c.style.height = h + 'px'; const x = c.getContext('2d'); x.scale(r, r); return [x, w, h]; }
+
+function grid(x, w, h, lo, hi, pad){ x.strokeStyle = css('--line'); x.fillStyle = css('--muted'); x.font = '10px sans-serif'; x.lineWidth = 1;
+  for (let i = 0; i <= 4; i++){ const y = pad + (h - 2*pad) * i / 4; x.beginPath(); x.moveTo(0, y); x.lineTo(w - 44, y); x.stroke();
+    x.fillText((hi - (hi - lo) * i / 4).toFixed(1), w - 40, y + 3); } }
+
+function equity(){ const [x, w, h] = setup(document.getElementById('eq')); const n = 70, pad = 14;
+  let p = [100], e = [100]; for (let i = 1; i < n; i++){ const m = (rnd() - .48) * 1.6; e.push(e[i-1] * (1 + m/100)); p.push(p[i-1] * (1 + (m + (rnd() - .46) * 1.4)/100)); }
+  const lo = 94, hi = 112, Y = v => pad + (h - 2*pad) * (hi - v) / (hi - lo), X = i => i * (w - 50) / (n - 1);
+  grid(x, w, h, lo, hi, pad);
+  x.fillStyle = css('--band'); x.beginPath(); e.forEach((v, i) => x.lineTo(X(i), Y(v + 0.06*i + 3))); for (let i = n - 1; i >= 0; i--) x.lineTo(X(i), Y(e[i] - 0.01*i - 2.5)); x.fill();
+  [[e, '#8a93a5'], [p, css('--accent')]].forEach(([s, c]) => { x.strokeStyle = c; x.lineWidth = 2; x.beginPath(); s.forEach((v, i) => x.lineTo(X(i), Y(v))); x.stroke(); }); }
+
+function candles(){ const [x, w, h] = setup(document.getElementById('px')); const n = 120, pad = 18;
+  let c = 26, bars = []; for (let i = 0; i < n; i++){ const drift = i < 95 ? -0.0035 : 0.004; const o = c; c = o * (1 + drift + (rnd() - .5) * .045);
+    bars.push({o, c, hi: Math.max(o, c) * (1 + rnd() * .02), lo: Math.min(o, c) * (1 - rnd() * .02)}); }
+  const k = 18.65 / bars[n-1].c; bars.forEach(b => { b.o *= k; b.c *= k; b.hi *= k; b.lo *= k; });
+  const lo = Math.min(...bars.map(b => b.lo)) * .97, hi = Math.max(...bars.map(b => b.hi)) * 1.02;
+  const Y = v => pad + (h - 2*pad) * (hi - v) / (hi - lo), bw = (w - 50) / n, X = i => i * bw + bw/2;
+  grid(x, w, h, lo, hi, pad);
+  bars.forEach((b, i) => { const col = b.c >= b.o ? css('--up') : css('--down'); x.strokeStyle = x.fillStyle = col;
+    x.beginPath(); x.moveTo(X(i), Y(b.hi)); x.lineTo(X(i), Y(b.lo)); x.stroke();
+    x.fillRect(X(i) - bw*.35, Math.min(Y(b.o), Y(b.c)), bw*.7, Math.max(1, Math.abs(Y(b.o) - Y(b.c)))); });
+  const mark = (i, up) => { const b = bars[i]; x.fillStyle = up ? css('--up') : css('--down'); x.font = '13px sans-serif';
+    x.fillText(up ? '▲' : '▼', X(i) - 5, up ? Y(b.lo) + 16 : Y(b.hi) - 6); };
+  [104, 109, 113].forEach(i => mark(i, true)); mark(18, false);
+  const lim = bars[n-1].c * 1.02; x.strokeStyle = css('--warn'); x.setLineDash([4, 4]); x.beginPath(); x.moveTo(X(100), Y(lim)); x.lineTo(w - 50, Y(lim)); x.stroke(); x.setLineDash([]); }
+
+function bars(){ const [x, w, h] = setup(document.getElementById('bars')); const d = [['< 50', -0.8], ['50-65', 0.4], ['65-80', 1.9], ['> 80', 3.6]];
+  const pad = 20, Y = v => h/2 - v * (h/2 - pad) / 4, bw = (w - 40) / d.length;
+  x.strokeStyle = css('--line'); x.beginPath(); x.moveTo(0, h/2); x.lineTo(w, h/2); x.stroke();
+  d.forEach(([l, v], i) => { x.fillStyle = v >= 0 ? css('--up') : css('--down'); x.fillRect(20 + i*bw + bw*.2, Math.min(Y(v), h/2), bw*.6, Math.abs(Y(v) - h/2));
+    x.fillStyle = css('--muted'); x.font = '11px sans-serif'; x.fillText('score ' + l, 20 + i*bw + bw*.2, h - 4); x.fillText((v > 0 ? '+' : '') + v + ' pts', 20 + i*bw + bw*.2, Math.min(Y(v), h/2) - 4); }); }
+
+function vol(){ const [x, w, h] = setup(document.getElementById('vol')); const n = 40, pad = 10, bw = (w - 20) / n;
+  for (let i = 0; i < n; i++){ const v = 150 + rnd() * 120 + (i % 5 === 4 ? -60 : 0); x.fillStyle = i === n - 1 ? css('--accent') : '#3a4252';
+    x.fillRect(10 + i*bw + 1, h - pad - v/3, bw - 2, v/3); }
+  x.strokeStyle = css('--warn'); x.setLineDash([3, 3]); x.beginPath(); x.moveTo(10, h - pad - 70/3); x.lineTo(w - 10, h - pad - 70/3); x.stroke(); }
+
+const sig = [['ACMR','US','Acme Robotics','CEO + CFO + adm.','1,4 M$','84','suivre'],['DEMO','FR','Démo Industries','PDG (holding)','820 k€','77','suivre'],
+  ['QWRT','US','Qwerty Software','Administrateur ×2','310 k$','61','sous le seuil'],['LORM','FR','Lorem Énergie','DG délégué','140 k€','55','sous le seuil'],['IPSM','US','Ipsum Bank','Administrateur','120 k$','49','sous le seuil']];
+const row = s => `<tr><td><b>${s[0]}</b></td><td class="muted">${s[1]}</td><td>${s[2]}</td><td>${s[3]}</td><td class="r">${s[4]}</td><td class="r score ${+s[5] >= 70 ? 'up' : ''}">${s[5]}</td><td><span class="tag ${s[6] === 'suivre' ? 'buy' : ''}">${s[6]}</span></td></tr>`;
+const head = '<tr><th>Ticker</th><th>Pays</th><th>Société</th><th>Acheteurs</th><th class="r">Montant</th><th class="r">Score</th><th>Décision</th></tr>';
+document.getElementById('sigtable').innerHTML = head + sig.map(row).join('');
+document.getElementById('sigtable2').innerHTML = head + sig.concat(sig.slice(2)).map(row).join('');
+
+const drawn = {};
+function draw(id){ if (drawn[id]) return; drawn[id] = 1; ({cockpit: equity, fiche: candles, perf: bars, sante: vol})[id]?.(); }
+document.querySelectorAll('nav button').forEach(b => b.onclick = () => {
+  document.querySelectorAll('nav button').forEach(x => x.classList.toggle('on', x === b));
+  document.querySelectorAll('.screen').forEach(s => s.classList.toggle('on', s.id === b.dataset.s)); draw(b.dataset.s); });
+const start = document.querySelector(`nav button[data-s="${location.hash.slice(1)}"]`);
+if (start) start.click(); else draw('cockpit');
+</script>
+</body>
+</html>

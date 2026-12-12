@@ -8,6 +8,13 @@ Usage :
 - Mesure : part des acquisitions, délai transaction → publication, montants, fonctions.
 
 Bibliothèque standard + `pdftotext` (poppler) déjà présent sur la machine.
+
+v2 (12/12/2026, après red team) :
+- une ligne par opération (blocs « DETAIL DE LA TRANSACTION N »), plus de mélange entre blocs ;
+- acquisition stricte : nature « Acquisition », action, prix > 0, sur un marché, hors options et actions gratuites ;
+- dates invalides (hors [réception - 120 jours, réception]) écartées et comptées ;
+- fonction lue après la dernière virgule ; personnes morales repérées ;
+- liste des déclarations mise en cache (`liste.json`) pour rejouer sans requête.
 """
 
 import json
@@ -74,84 +81,126 @@ def num(s):
         return None
 
 
+ENTITE = re.compile(r"\b(SAS|SA|SARL|SCA|SE|SCI|HOLDING|FONDS|FUND|PERSONNE MORALE|SOCIETE|SOCIÉTÉ|INVEST|PARTICIPATIONS|LIMITED|LTD|BV|GMBH)\b", re.I)
+
+
 def parse(text):
     fr = text.split("Individual notification")[0]  # partie française seulement
-    return {
-        "isin": (re.search(r"\b([A-Z]{2}[A-Z0-9]{9}\d)\b", fr) or [None, None])[1],
-        "personne": field(fr, r"PERSONNE ETROITEMENT LIEE :\s*\n\s*") or None,
-        "date_transaction": fr_date(field(fr, "DATE DE LA TRANSACTION")),
+    head = fr.split("DETAIL DE LA TRANSACTION")[0]
+    m = re.search(r"PERSONNE ETROITEMENT LIEE :\s*\n\s*(.+)", head)
+    declarant = m.group(1).strip() if m else ""
+    nom, _, fonction = declarant.rpartition(",")
+    decl = {
+        "declarant": nom.strip() or declarant,
+        "fonction": fonction.strip().lower() if nom else "?",
+        "personne_morale": bool(ENTITE.search(nom or declarant)) or "lié" in declarant.lower(),
+        "modification": "modification" in (field(head, r"MODIFICATION:\s*\n\s*") or "").lower(),
         "date_reception": fr_date(field(fr, "DATE DE RECEPTION DE LA NOTIFICATION")),
-        "nature": (field(fr, "NATURE DE LA TRANSACTION") or "").lower(),
-        "instrument": (field(fr, "DESCRIPTION DE L’INSTRUMENT FINANCIER") or "").lower(),
-        "lieu": field(fr, "LIEU DE LA TRANSACTION"),
-        "prix": num(field(fr.split("INFORMATIONS AGREGEES")[-1], "PRIX")),
-        "volume": num(field(fr.split("INFORMATIONS AGREGEES")[-1], "VOLUME")),
-        "options": "NON" not in (field(fr, r"PERFORMANCES") or "NON"),
     }
+    blocs = re.split(r"DETAIL DE LA TRANSACTION(?: \d+)?\s*\n", fr)[1:]
+    ops = []
+    for b in blocs:
+        agg = b.split("INFORMATIONS AGREGEES")[-1]
+        ops.append({
+            "date_transaction": fr_date(field(b, "DATE DE LA TRANSACTION")),
+            "lieu": field(b, "LIEU DE LA TRANSACTION") or "",
+            "nature": (field(b, "NATURE DE LA TRANSACTION") or "").lower(),
+            "instrument": (field(b, "DESCRIPTION DE L’INSTRUMENT FINANCIER") or "").lower(),
+            "isin": (re.search(r"\b([A-Z]{2}[A-Z0-9]{9}\d)\b", b) or re.search(r"\b([A-Z]{2}[A-Z0-9]{9}\d)\b", head) or [None, None])[1],
+            "prix": num(field(agg, "PRIX")),
+            "volume": num(field(agg, "VOLUME")),
+            "devise": (re.search(r"PRIX\s*:\s*[\d.,\s]+([A-Za-z]+)", agg) or [None, "?"])[1],
+            "options": "NON" not in (field(b, r"PERFORMANCES") or "NON"),
+        })
+    return decl, ops
+
+
+def utile(op):
+    return (op["nature"] == "acquisition" and op["instrument"].startswith("action") and not op["options"]
+            and (op["prix"] or 0) > 0 and not op["lieu"].lower().startswith("hors"))
 
 
 def main(workdir, n):
     workdir = Path(workdir)
     workdir.mkdir(parents=True, exist_ok=True)
-    items = []
-    for start in range(0, n, 100):
-        page = json.loads(get(f"{API}/informations?typesInformation=DD&from={start}&size={min(100, n - start)}"))
-        items.extend(page["result"])
-        time.sleep(1)
-    rows = []
+    cache = workdir / "liste.json"
+    if cache.exists():
+        items = json.loads(cache.read_text())
+    else:
+        items = []
+        for start in range(0, n, 100):
+            page = json.loads(get(f"{API}/informations?typesInformation=DD&from={start}&size={min(100, n - start)}"))
+            items.extend(page["result"])
+            time.sleep(2)
+        cache.write_text(json.dumps(items, ensure_ascii=False))
+    decls, ops = [], []
     for it in items:
         doc = it["documents"][0]
         pdf = workdir / doc["nomFichier"]
         if not pdf.exists():
             pdf.write_bytes(get(f"{API}/documents/{doc['path']}"))
-            time.sleep(1)
+            time.sleep(2)
         text = subprocess.run(["pdftotext", "-layout", str(pdf), "-"], capture_output=True, text=True).stdout
-        r = parse(text)
-        r["date_publication"] = datetime.fromisoformat(it["dateMiseEnLigne"][:19]).date()
-        r["societe"] = it["societes"][0]["raisonSociale"] if it["societes"] else None
-        m = re.search(r",\s*([^\n]+)", text.split("PERSONNE ETROITEMENT LIEE :")[-1].strip().split("\n")[0])
-        r["fonction"] = (m.group(1).strip().lower() if m else "?")
-        rows.append(r)
+        d, o = parse(text)
+        d["numero"] = it["numero"]
+        d["date_publication"] = datetime.fromisoformat(it["dateMiseEnLigne"][:19])
+        d["societe"] = it["societes"][0]["raisonSociale"] if it["societes"] else None
+        invalides = 0
+        for x in o:
+            x["numero"] = it["numero"]
+            t, r = x["date_transaction"], d["date_reception"]
+            if t and r and not (r - timedelta(days=120) <= t <= r):
+                x["date_transaction"], invalides = None, invalides + 1
+        d["dates_invalides"] = invalides
+        d["ops"] = o
+        decls.append(d)
+        ops.extend(o)
 
-    (workdir / "echantillon.json").write_text(json.dumps(rows, default=str, ensure_ascii=False, indent=1))
+    (workdir / "echantillon.json").write_text(json.dumps(decls, default=str, ensure_ascii=False, indent=1))
 
-    print(f"Déclarations analysées : {len(rows)}")
-    pubs = [r["date_publication"] for r in rows]
-    print(f"Période de publication : {min(pubs)} → {max(pubs)}")
-    print(f"Sociétés distinctes : {len({r['societe'] for r in rows})}")
-    print("Nature des opérations :", Counter(r["nature"] for r in rows).most_common(8))
-    print("Instruments :", Counter(r["instrument"] for r in rows).most_common(5))
+    print(f"Déclarations : {len(decls)} ; opérations : {len(ops)} ; déclarations à plusieurs opérations : {sum(len(d['ops']) > 1 for d in decls)}")
+    pubs = [d["date_publication"] for d in decls]
+    print(f"Période de publication : {min(pubs).date()} → {max(pubs).date()} ; sociétés distinctes : {len({d['societe'] for d in decls})}")
+    print("Nature des opérations :", Counter(o["nature"] for o in ops).most_common(8))
+    print(f"Dates de transaction invalides écartées : {sum(d['dates_invalides'] for d in decls)}")
+    print(f"Déclarants personnes morales ou liées : {sum(d['personne_morale'] for d in decls)}")
 
-    acq = [r for r in rows if r["nature"].startswith("acquisition") and r["instrument"].startswith("action")
-           and not r["options"]]
-    print(f"\nAcquisitions d'actions hors options/AGA : {len(acq)} ({len(acq) / len(rows):.0%})")
-    lieux = Counter((r["lieu"] or "?").split()[0] for r in acq)
-    print("Lieux :", lieux.most_common(5))
-
-    lag_pub = [business_days(r["date_transaction"], r["date_publication"]) for r in rows
-               if r["date_transaction"] and r["date_publication"]]
-    lag_rec = [business_days(r["date_transaction"], r["date_reception"]) for r in rows
-               if r["date_transaction"] and r["date_reception"]]
-    lag_amf = [business_days(r["date_reception"], r["date_publication"]) for r in rows
-               if r["date_reception"] and r["date_publication"]]
+    util_ops = [o for o in ops if utile(o)]
+    util_decls = [d for d in decls if any(utile(o) for o in d["ops"])]
+    jours = len({p.date() for p in pubs})
+    print(f"\nAcquisitions utiles : {len(util_decls)} déclarations ({len(util_decls) / len(decls):.0%}), {len(util_ops)} opérations")
+    print(f"  soit {len(util_decls) / jours:.1f} déclarations utiles par jour de publication ({jours} jours)")
+    print(f"  dont par des personnes physiques : {sum(not d['personne_morale'] for d in util_decls)}")
+    print("Devises :", Counter(o["devise"] for o in util_ops))
 
     def desc(v):
         v = sorted(x for x in v if x >= 0)
-        q = lambda p: v[int(round((len(v) - 1) * p))]
-        return f"médiane {statistics.median(v)} ; P75 {q(.75)} ; P90 {q(.9)} ; max {v[-1]}"
+        qq = lambda p: v[int(round((len(v) - 1) * p))]
+        return f"médiane {statistics.median(v)} ; P75 {qq(.75)} ; P90 {qq(.9)} ; ≤ 3 j {sum(x <= 3 for x in v) / len(v):.0%} ; > 10 j {sum(x > 10 for x in v) / len(v):.0%}"
 
-    print("\nDélais en jours ouvrés (toutes déclarations) :")
-    print("  transaction → réception AMF :", desc(lag_rec))
-    print("  réception AMF → mise en ligne :", desc(lag_amf))
-    print("  transaction → mise en ligne :", desc(lag_pub))
-    print(f"  mise en ligne ≤ 3 jours ouvrés : {sum(1 for l in lag_pub if 0 <= l <= 3) / len(lag_pub):.0%}")
-    print(f"  mise en ligne > 10 jours ouvrés : {sum(1 for l in lag_pub if l > 10) / len(lag_pub):.0%}")
+    def lags(ds, a, b):
+        out = []
+        for d in ds:
+            ts = [o["date_transaction"] for o in d["ops"] if o["date_transaction"]]
+            if not ts:
+                continue
+            ref = {"tx": max(ts), "rec": d["date_reception"], "pub": d["date_publication"].date()}
+            if ref[a] and ref[b]:
+                out.append(business_days(ref[a], ref[b]))
+        return out
 
-    montants = sorted(r["prix"] * r["volume"] for r in acq if r["prix"] and r["volume"])
-    if montants:
-        q = lambda p: montants[int(round((len(montants) - 1) * p))]
-        print(f"\nMontant des acquisitions (€) : P25 {q(.25):,.0f} ; médiane {q(.5):,.0f} ; P75 {q(.75):,.0f} ; P90 {q(.9):,.0f}")
-    print("\nFonctions déclarées (acquisitions) :", Counter(r["fonction"] for r in acq).most_common(10))
+    print("\nDélais en jours ouvrés (dernière opération de la déclaration) :")
+    print("  toutes déclarations, transaction → mise en ligne :", desc(lags(decls, "tx", "pub")))
+    print("  acquisitions utiles, transaction → mise en ligne :", desc(lags(util_decls, "tx", "pub")))
+    print("  réception AMF → mise en ligne :", desc(lags(decls, "rec", "pub")))
+    heures = Counter(d["date_publication"].hour for d in decls)
+    print("Heure de mise en ligne (heure de Paris) :", sorted(heures.items()))
+
+    montants = sorted(sum(o["prix"] * o["volume"] for o in d["ops"] if utile(o) and o["volume"]) for d in util_decls)
+    qq = lambda p: montants[int(round((len(montants) - 1) * p))]
+    print(f"\nMontant par déclaration utile (€) : P25 {qq(.25):,.0f} ; médiane {qq(.5):,.0f} ; P75 {qq(.75):,.0f} ; P90 {qq(.9):,.0f}")
+    print(f"  ≥ 100 000 € : {sum(m >= 1e5 for m in montants)}")
+    print("Fonctions (déclarations utiles) :", Counter(d["fonction"] for d in util_decls).most_common(8))
 
 
 if __name__ == "__main__":

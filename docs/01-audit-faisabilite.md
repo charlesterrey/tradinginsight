@@ -1,154 +1,161 @@
 # Audit de faisabilité : copier les achats des dirigeants (US + France)
 
-*12/12/2026. Point de vue adopté : celui du CEO d'une petite société de stratégies quantitatives qui doit décider s'il investit du temps et de l'argent dans cette stratégie.*
+*v2 du 12/12/2026, révisée après une red team à quatre angles ([04-red-team.md](04-red-team.md)). Point de vue adopté : celui du CEO d'une petite société de stratégies quantitatives qui décide s'il investit du temps et de l'argent dans cette stratégie.*
 
-*Ce document est de l'information générale, pas un conseil en investissement personnalisé.*
+*Information générale, pas un conseil en investissement personnalisé.*
 
 ---
 
 ## 1. Verdict
 
-**Feu vert pour construire, feu rouge pour investir de l'argent tant que le backtest n'a pas parlé.**
+**On ne construit pas un système. On lance une expérience courte, plafonnée en temps, dont le premier test ne peut que tuer le projet.**
 
-1. **Techniquement, c'est faisable et peu cher.** Les données US sont gratuites, propres et rapides. Les données françaises sont accessibles et exploitables, au prix d'un parseur de PDF. Coût de la V1 : environ 0 €, ou 5 €/mois avec un petit serveur. Les mesures sont dans [`audit/mesures.md`](../audit/mesures.md).
-2. **La rentabilité, elle, n'est pas acquise.** Le résultat académique historique est solide : les achats des dirigeants battent le marché de 4 à 10 % par an. Mais il est mesuré **depuis la date de transaction, avant frais, sur 1975-2007**. Les travaux récents qui se placent dans la position d'un particulier (entrée à la **publication**, après frais, sur 2018-2024) trouvent **peu ou pas d'avantage une fois passé le premier jour** (Zhao, 2026). Détail en [annexe](../audit/annexes/litterature.md).
-3. **Je corrige donc mon estimation de la conversation.** J'avais avancé « +2 à +4 % par an au-dessus de l'indice ». Ce chiffre n'est pas démontré. L'hypothèse de travail honnête est : **zéro tant que notre propre backtest ne prouve pas le contraire**.
-4. **Le projet devient une expérience à tuer vite si elle ne marche pas.** Il faut d'abord un backtest rigoureux (1 à 2 semaines de travail), avec des critères d'arrêt fixés **avant** de voir les résultats. On ne construit le reste (alertes, France, serveur) que si ce backtest passe.
+1. **Techniquement, c'est faisable et peu cher.** Les données US sont gratuites et rapides : 95 % des dépôts arrivent sous 2 jours ouvrés. Les données françaises sont exploitables, publiées en un seul lot vers 18 h, au prix d'un parseur de PDF. Les mesures sont dans [`audit/mesures.md`](../audit/mesures.md).
+2. **La rentabilité n'est pas démontrée.**
+   - Les rendements historiques (+6 %/an pour Jeng et al. ; 82 pb/mois pondérés par la capitalisation pour les achats « opportunistes » de Cohen et al.) sont mesurés avant 2007, avant frais, souvent depuis la date de transaction.
+   - Aucune étude publiée dans une revue à comité de lecture ne mesure, après 2015, ce que gagne un particulier qui copie à la publication, après frais.
+   - L'étude la plus récente (Zhao, 2026, v2, micro-capitalisations 2018-2024) trouve une forte réaction le jour de la publication, puis **aucun alpha significatif** pour qui entre après ce premier jour.
+3. **Le gain maximal est petit au regard du temps.** Avec 20 000 € investis et 2 % d'avantage net, on gagne 400 €/an. Le projet n'a de sens comme **investissement** que si l'enveloppe est grande (au moins 50 000 €). Sinon, il faut le classer comme **apprentissage**, et le dire.
+4. **D'où la nouvelle structure** (détail au §5) :
+   - **Étape 1, test éliminatoire** : 15 h au maximum, données gratuites, uniquement les US. Les biais des données gratuites jouent tous **en faveur** de la stratégie. Si elle échoue même ainsi, on arrête, et la conclusion est solide.
+   - **Étape 2, test rigoureux** : seulement si l'étape 1 passe. Prix payants sans biais du survivant, contrôles appariés, une seule configuration pré-enregistrée.
+   - **Étape 3** : paper trading avec un outil **acheté** avant de construire le temps réel.
+   - **La France sort de la feuille de route** tant que les US n'ont pas passé l'étape 2.
 
-> Le vrai concurrent de ce projet n'est pas OpenInsider. C'est un ETF monde à 0,2 % de frais par an, qui ne demande aucun travail. La stratégie doit faire mieux que lui **après impôts, frais et temps passé**.
+> Le vrai concurrent du projet est un ETF monde à 0,2 %/an, détenu sans rien faire et sans impôt avant la vente. La stratégie doit faire mieux que lui **après frais, impôts et temps passé**.
 
 ---
 
 ## 2. La thèse à tester
 
-| # | Hypothèse | Pourquoi on y croit | Ce qui la tuerait |
+| # | Hypothèse | Ce qui la soutient | Ce qui la tuerait |
 |---|---|---|---|
-| H1 | Un sous-ensemble étroit d'achats bat encore l'indice **après frais, en entrant à la publication**. Ce sont les achats opportunistes, en cluster, par le CEO ou le CFO, de montant élevé et hors plan 10b5-1. | Cohen, Malloy et Pomorski (2012) : 82 pb/mois sur les achats opportunistes, environ 0 sur les routiniers. Alldredge et Blank (2019) : plus de 2 % le mois suivant sur les clusters. | Un excès de rendement net inférieur au seuil fixé au §5, ou qui disparaît sur 2017-2026. |
-| H2 | La France est moins exploitée que les États-Unis. | Peu d'outils grand public la couvrent : Insider Screener est le seul concurrent sérieux identifié. La donnée AMF est mal servie (des PDF). | Pas d'effet mesurable sur 4 à 6 ans de données AMF, ou un échantillon trop petit pour conclure. |
-| H3 | L'essentiel de l'effet se joue dans les 1 à 3 séances qui suivent la publication. La **vitesse d'entrée** compte donc plus que le scoring. | Zhao (2026) : réaction de +0,9 à +4,1 % au premier jour, puis plus rien. Brochet (2010) : la réaction à la publication s'est renforcée depuis 2002. | Si le gain se fait dans la nuit qui suit le dépôt (écart à l'ouverture), un particulier ne peut pas le capter. |
+| H1 | Un sous-ensemble étroit d'achats bat encore son groupe de comparaison (sociétés de même taille, même tendance récente), **après frais, en entrant après la publication**. Sous-ensemble visé : achats opportunistes, ≥ 3 dirigeants ou CEO/CFO, montant élevé, hors plan 10b5-1. | Cohen, Malloy et Pomorski (2012) : opportunistes 82 pb/mois, routiniers environ 0. Jeng et al. (2003) : achats > 6 %/an. | Étape 1 sous le seuil ; à l'étape 2, une borne basse de l'intervalle de confiance ≤ 0. |
+| H3 | L'essentiel de l'effet se joue au premier jour de bourse après la publication. **La vitesse d'entrée compte plus que le scoring.** | Zhao (2026) : réaction concentrée sur 2 à 3 séances, rien de significatif ensuite. Brochet (2010) : réaction à la publication renforcée depuis 2002. | Si le gain se fait dans l'écart à l'ouverture, un particulier ne peut pas le capter. |
+| H4 *(nouvelle, issue de la red team)* | Les achats des dirigeants sont plus utiles comme **filtre lent** sur un portefeuille long terme (n'acheter une valeur qu'après un achat significatif de ses dirigeants ; éviter celles où ils vendent massivement) que comme signal de trading à 3-6 mois. | Moins sensible au délai, aux frais et à l'impôt ; tolère un humain lent. | À tester comme variante à l'étape 2, horizon 12 à 36 mois. |
+| H2 | La France est moins exploitée que les US. | Peu d'outils grand public couvrent l'AMF. | **Mise en attente** : moins de 150 événements attendus, donc test probablement non concluant. |
 
-**Conséquence pour le design** : le backtest doit comparer explicitement trois moments d'entrée :
-- l'ouverture qui suit la publication ;
-- la clôture du premier jour ;
-- l'ouverture du deuxième jour.
-
-On saura ainsi si l'avantage est accessible à quelqu'un qui reçoit un message Telegram le soir et passe son ordre le lendemain matin.
+**Corrections apportées par la vérification des faits**
+- **Clusters** : le chiffre « plus de 2 % le mois suivant » attribué à Alldredge et Blank (2019) est **retiré**. Leur article décrit le comportement des dirigeants qui achètent ensemble, pas un rendement.
+- **Zhao (2026)** : il ne prouve pas que « l'avantage a disparu ». Il montre que la réaction se concentre sur le premier jour. Le gradient selon la distance au plus haut sur 52 semaines s'explique surtout par la volatilité.
 
 ---
 
-## 3. Ce qu'on sait faire (faisabilité technique)
+## 3. Faisabilité technique
 
 | Brique | Statut | Preuve |
 |---|---|---|
-| Historique US 2006-2026 | ✅ Gratuit, structuré (TSV trimestriels SEC) | 1 trimestre téléchargé et analysé : 2 806 dépôts d'achat, 969 sociétés |
-| Flux US en quasi temps réel | ✅ Gratuit (flux Atom SEC + XML des Form 4) | Testé par l'agent « sources », réponses 200 |
-| Délai de publication US | ✅ Médiane 1 jour ouvré, 90 % sous 2 jours | Mesuré sur T3 2025 |
-| Flag plan 10b5-1 | ⚠️ Structuré depuis avril 2023 seulement ; avant, il faut le chercher dans les notes de bas de page | Vérifié sur la documentation SEC |
-| Historique France | ⚠️ API JSON non documentée de la BDIF + PDF par déclaration. Historique probablement limité à 2020-2022 et après | 200 PDF téléchargés et parsés avec succès |
-| Délai de publication France | ✅ Médiane 2 jours ouvrés après la transaction ; mise en ligne le jour de la réception | Mesuré sur 200 déclarations |
-| Prix pour le backtest | ⚠️ Gratuit (Yahoo) mais **biais du survivant** : les sociétés radiées manquent, ce qui gonfle les résultats. Sans biais : Norgate (630 $/an, US) ou EODHD (environ 20 $/mois) | Prix des fournisseurs vérifiés en ligne par l'agent |
-| Lien ISIN → ticker (France) | ✅ OpenFIGI, gratuit | Testé sur Infotel |
-| Alertes Telegram | ✅ Trivial, limites de débit très larges | Documentation Telegram |
-| Exécution horaire | ✅ Petit serveur à environ 5 €/mois (recommandé) ou GitHub Actions | — |
-
-**Risques techniques principaux**
-1. **L'API de l'AMF n'est ni documentée ni garantie.** Elle peut changer ou nous bloquer. Il faut un débit très bas (1 requête toutes les 2 à 3 secondes), des reprises automatiques, et une alerte « la collecte France est cassée ».
-2. **Biais du survivant** dans un backtest sur données gratuites. À annoncer, et à corriger en V2 avec des prix payants si la V1 est prometteuse.
-3. **Entités liées** : un tiers des « acheteurs » US sont des fonds ou holdings qui déposent à plusieurs pour une même opération. Sans regroupement, on compte de faux clusters.
+| Historique US 2006-2026 | ✅ Gratuit, structuré (TSV trimestriels SEC) | T3 2025 analysé : 2 749 dépôts d'achat, 897 sociétés négociables |
+| **Heure exacte du dépôt US** | ⚠️ **Absente des TSV** (date seulement). Il faut l'en-tête EDGAR de chaque dépôt, ou supposer le pire (entrée à J+2) | Constat de la red team « données » |
+| Flux US quasi temps réel | ✅ Flux Atom SEC + XML | Testé |
+| Délai de publication US | ✅ Médiane 1 jour ouvré, 95 % sous 2 jours | Mesuré |
+| Flag 10b5-1 | ⚠️ Structuré depuis avril 2023 ; avant, dans les notes de bas de page | Vérifié ; 5 % des achats concernés |
+| Données France | ⚠️ API BDIF non documentée + un PDF par déclaration, parfois à plusieurs opérations ; historique probablement depuis 2020-2022 | 200 PDF parsés, 222 opérations |
+| Délai et heure de publication France | ✅ Médiane 2 jours ouvrés ; **mise en ligne vers 18 h** | Mesuré sur 200 déclarations |
+| Prix | ❌ pour décider, ✅ pour éliminer. Yahoo est gratuit mais biaisé (sociétés radiées absentes, capitalisation actuelle seulement). Norgate (630 $/an) ou EODHD (environ 20 $/mois) pour l'étape 2 | Fournisseurs vérifiés |
+| Alertes et rapport du matin Telegram | ✅ Trivial | — |
 
 ---
 
 ## 4. Économie du projet
 
-### Ce qu'on peut raisonnablement espérer
+### Espérance, temps compris
 
-| Scénario | Excès de rendement net / an | Probabilité (avis personnel) |
+| Scénario | Avantage net / an | Probabilité (jugement) | Gain annuel sur 20 k€ | sur 100 k€ |
+|---|---|---|---|---|
+| Rien de mieux que l'indice | ≤ 0 % | 50 % | 0 € | 0 € |
+| Petit avantage | +1 à +3 % | 35 % | 200 à 600 € | 1 000 à 3 000 € |
+| Avantage clair | > +3 % | 15 % | > 600 € | > 3 000 € |
+
+**L'espérance tourne autour de 150 € par an pour 20 000 € investis, et 800 € pour 100 000 €.** En face, il faut compter les heures de travail. D'où deux règles, à valider par Charles :
+- **budget temps de l'étude (étapes 1 et 2) : 40 h au maximum**, dont 15 h pour l'étape 1. Dépassement = arrêt, quel que soit l'état d'avancement ;
+- **l'enveloppe se fixe avant de commencer.** Sous 50 000 €, le projet est un apprentissage, et on l'assume comme tel.
+
+### Frottements (particulier résident en France)
+
+| Frottement | Ordre de grandeur | Statut |
 |---|---|---|
-| Rien de mieux que l'indice une fois les frais payés | 0 % ou moins | **50 %** |
-| Petit avantage, sur un sous-ensemble étroit | +1 à +3 % | 35 % |
-| Avantage net clair et stable | > +3 % | 15 % |
-
-Ces probabilités sont un jugement, pas une mesure. Le backtest sert à les remplacer par des chiffres.
-
-### Ce qui grignote le rendement (particulier résident en France)
-
-| Frottement | Ordre de grandeur | Source |
-|---|---|---|
-| Écart achat-vente sur petites capitalisations | 0,3 à 2 % aller-retour | estimation, à modéliser dans le backtest |
-| Courtage | ~1 $ par ordre (IBKR), ~1 à 2 € (Trade Republic, Degiro) | comparateurs, à vérifier |
-| Taxe sur les transactions financières (France, capitalisations > 1 Md€) | **0,4 % à l'achat** | loi de finances 2025, relèvement 2026 non confirmé |
-| Change EUR/USD | quasi nul chez IBKR | — |
-| Impôt sur les plus-values (compte-titres) | **31,4 %** en 2026 (CSG relevée) | à confirmer sur le BOSS |
-| PEA | possible pour la partie France seulement ; pas d'actions US | — |
-
-**Exemple** : un avantage brut de 4 %/an sur des petites valeurs peut tomber à environ 2 % après l'écart achat-vente, puis à environ 1,4 % après impôt. Le **gain en euros** reste modeste tant que le capital investi est modeste. Avec 20 000 € alloués, 2 % d'avantage net représentent 400 €/an. **Il faut garder ça en tête pour dimensionner le temps passé.**
-
-### Budget
-
-| Poste | V1 (expérience) | V2 (si on continue) |
-|---|---|---|
-| Données insiders | 0 € | 0 € |
-| Prix | 0 € (Yahoo) | 240 à 630 €/an (EODHD ou Norgate) |
-| Serveur | 0 à 60 €/an | 60 €/an |
-| Temps | 1 à 2 semaines pour le backtest US | quelques jours par trimestre de maintenance |
+| Écart achat-vente et impact sur les petites capitalisations | **0,5 à 3 %** aller-retour, plus large le jour du signal | à estimer titre par titre |
+| Courtage | ~1 $ par ordre (IBKR), 1 à 2 € ailleurs | à vérifier sur les grilles |
+| Taxe sur les transactions financières (France, capitalisation > 1 Md€) | 0,4 % à l'achat | loi de finances 2025 ; hausse 2026 non confirmée |
+| PFU sur les plus-values | **31,4 %** (CSG relevée par la LFSS 2026) | confirmé |
+| ETF de référence | impôt différé jusqu'à la vente | avantage structurel de l'ETF |
 
 ---
 
-## 5. Critères d'arrêt, fixés avant de voir les résultats
+## 5. Les étapes et leurs portes (fixées avant de voir les résultats)
 
-C'est la règle la plus importante de cet audit. Sans elle, on finira par trouver une combinaison de filtres qui « marche » sur le passé par hasard (sur-ajustement).
+### Étape 1, test éliminatoire (15 h maximum)
+- **Données** : TSV SEC 2017-2026, prix Yahoo, entrée à l'**ouverture du 2e jour de bourse** après la date de dépôt. Sans heure de dépôt, on suppose le pire, ce qui est prudent.
+- **Une seule configuration**, écrite avant : achats de dirigeants ou d'administrateurs personnes physiques, hors 10b5-1, ≥ 100 000 $, capitalisation ≥ 50 M$ ; sortie à 3 mois ; comparaison avec l'ETF IWM (Russell 2000).
+- **Porte E1** : excès brut moyen par événement, annualisé, **≥ 4 %**, sinon **arrêt**.
+- **Pourquoi c'est un test sûr pour éliminer** : les données gratuites gonflent le résultat (biais du survivant, frais ignorés). Un échec est donc concluant. Une réussite, elle, ne prouve rien : elle autorise seulement l'étape 2.
 
-**Protocole**
-- Les règles de scoring sont **écrites et commitées avant** de lancer le backtest (`config/score_v1.yaml`).
-- On découpe l'historique en deux périodes :
-  - **2006-2016 pour régler** les seuils ;
-  - **2017-2026 pour juger**, sans y toucher avant le verdict.
-- Entrée à la **date de publication** (pas de transaction), aux prix d'ouverture ou de clôture réels, frais inclus.
-- Résultats rapportés avec leur incertitude (intervalle de confiance, nombre de trades, part des gains venant des 10 meilleurs trades).
+### Étape 2, test rigoureux (25 h maximum, environ 50 € de données)
+- **Données** : prix sans biais du survivant (Norgate ou EODHD, un mois d'abonnement) ; heure exacte d'acceptation de chaque dépôt ; capitalisation à la date du signal.
+- **Pré-enregistrement** : une configuration primaire unique (`config/score_v1.yaml`, avec ses poids et seuils), figée par un tag git **avant** la première lecture de 2017-2026. Tout le reste est exploratoire et ne peut pas ouvrir la porte.
+- **Comparaison** : chaque événement est comparé à des sociétés de même taille, même momentum et même retournement récent, à la même date. Ce n'est plus un indice.
+- **Placebos** :
+  - sociétés tirées au hasard avec le même profil ;
+  - même société à une date sans achat ;
+  - achats routiniers, qui doivent donner environ 0.
+- **Contrôles** : publication de résultats proche, exclusion de mars-avril 2020 et de 2009, résultats par sous-période (2017-19, 2020-22, 2023-26).
+- **Frais** : estimés par titre (écart déduit des plus hauts et plus bas, impact selon la part du volume), puis **doublés** pour le test de robustesse.
+- **Statistique** : erreurs-types robustes au chevauchement des positions (bootstrap par blocs mensuels) ; simulation de puissance **avant** la lecture, pour vérifier que la porte est atteignable.
+- **Porte E2** : on passe à la suite si les trois conditions sont remplies :
+  - la **borne basse de l'intervalle de confiance à 90 % de l'excès net (frais × 2) est positive** ;
+  - l'excès central est **≥ 3 %/an après impôt** contre l'ETF ;
+  - il est positif sur au moins 2 des 3 sous-périodes.
+  Sinon, arrêt. La période 2017-2026 n'est lue qu'une fois : si E2 échoue, on n'ajuste pas et on ne relance pas.
 
-**Porte G1, backtest US.** On continue seulement si, sur 2017-2026 hors échantillon et après frais, la meilleure configuration fixée à l'avance remplit les cinq conditions :
-- excès de rendement annualisé **≥ 3 %** contre l'indice de même taille (Russell 2000 pour les petites valeurs) ;
-- statistique t **≥ 2** ;
-- au moins **150 trades** ;
-- un résultat qui ne dépend pas de sociétés inachetables (capitalisation < 50 M$ ou volume quotidien < 100 000 $) ;
-- pas plus de 3 années négatives sur 10.
+### Étape 3, paper trading opérationnel (3 mois, outil acheté)
+- Alertes d'un service existant (Insider Screener, environ 20 $/mois, ou OpenInsider) **ou** du rapport du matin s'il est déjà écrit. On ne construit pas le temps réel avant.
+- **Porte E3** : ce n'est **pas un test de performance** (20 à 30 trades ne prouvent rien). C'est un contrôle d'exécution :
+  - le prix réellement obtenu à l'ouverture reste à moins de 1 % du prix supposé par le backtest, sur au moins 20 signaux ;
+  - les règles de comportement (§6) ont été tenues.
 
-**Si G1 échoue** : on arrête la stratégie de trading. On peut garder, au mieux, un outil de veille (« qui achète quoi ») sans prétention de performance.
-
-**Porte G2, France.** Même protocole sur 2020-2026. Avec moins de 150 trades, le résultat est déclaré **non concluant**, pas positif.
-
-**Porte G3, paper trading.** 3 mois d'alertes réelles sans argent. On note chaque prix d'entrée réellement disponible au moment de l'alerte. On ne passe à l'argent réel que si l'écart entre le backtest et le paper trading reste dans l'intervalle de confiance.
-
-**Porte G4, argent réel, petit.** Une enveloppe plafonnée, choisie par Charles. Positions de 2 à 5 % de l'enveloppe, 10 à 25 lignes. Revue après 12 mois contre l'ETF de référence.
-
----
-
-## 6. Paysage concurrentiel
-
-Détail en [annexe](../audit/annexes/concurrence-legal-fiscal.md).
-
-- **US** : la donnée est gratuite et tout le monde la lit en même temps (OpenInsider, Quiver, Finviz, des canaux Telegram). **Aucun avantage d'information ni de vitesse** n'est possible pour nous.
-- **France** : Insider Screener (environ 19 à 39 $/mois) couvre l'AMF. MarketScreener et FinancialReports.eu agrègent aussi. Très peu d'outils grand public au total.
-- **ETF** : au moins deux ETF construits sur ce signal (Direxion INSD et KNOW) ont **fermé faute d'actifs**. Le Guggenheim/Invesco NFO a fermé ou végète, les sources divergent. C'est un indice défavorable, mais pas une preuve : leurs indices n'étaient pas une copie stricte des achats.
-- **Ce que l'outil maison apporte vraiment** : un scoring à nous et transparent, des alertes sans plafond de titres suivis, la France à coût nul, et surtout **la mesure honnête de ce que la stratégie rapporte**, qu'aucun service ne publie.
-
-**Question de CEO** : faut-il construire, ou payer Insider Screener 20 $/mois et passer le temps gagné ailleurs ? Ma réponse : **construire le backtest d'abord**, parce que c'est la seule chose qu'on ne peut pas acheter. Si G1 échoue, on n'aura dépensé ni abonnement ni serveur.
+### Étape 4, argent réel, petit
+- Enveloppe plafonnée fixée par Charles, positions de taille égale, 10 à 25 lignes.
+- **Stop du projet à -25 % de l'enveloppe.** Revue datée à 18 mois contre l'ETF de référence.
 
 ---
 
-## 7. Cadre légal
+## 6. Risques comportementaux
 
-- **Usage personnel : aucun problème.** Les déclarations sont publiques. Agir sur une information publique n'est pas un abus de marché.
-- **Partager les alertes**, même gratuitement, dans un canal public, c'est autre chose. On peut alors tomber sous les règles des recommandations d'investissement (article 20 de MAR : présentation objective, conflits d'intérêts) ou du conseil en investissement (statut CIF). L'AMF a sanctionné en 2022 et en janvier 2026. **Ne rien diffuser à des tiers sans avis d'un avocat en droit financier.**
-- **Données** : la SEC est du domaine public. Les conditions de réutilisation de la BDIF ne sont pas explicites : à vérifier si l'outil sort un jour de l'usage personnel. Les données de Yahoo sont réservées à un usage personnel.
-- **Le programme ne passe jamais d'ordre lui-même** (choix de design).
+Le backtest suppose un robot discipliné. En réalité, c'est un entrepreneur occupé qui passe les ordres.
+
+| Risque | Règle |
+|---|---|
+| Ordre passé trop tard, sur un cours qui a déjà monté | Une seule fenêtre de décision : **le rapport du matin**. Ordre à cours limité à l'ouverture, limite à +2 % du dernier cours. Non exécuté = ignoré. |
+| Sauter un signal ou en surpondérer un « beau » | Taille fixe, pas de dérogation. Toute dérogation est notée dans un journal, visible dans la tour de contrôle. |
+| Tenir une baisse de 30 à 50 % sur des petites valeurs | Le backtest montre à l'avance les pires pertes. On n'entre que si on les accepte. |
+| Abandon silencieux, fatigue d'alertes | Pas d'alerte instantanée par défaut. Un rapport par jour. Une revue mensuelle de 15 minutes dans la tour de contrôle. |
+| Lire le paper trading avec un biais de confirmation | La porte E3 ne juge pas la performance. |
+
+La backtest de l'étape 2 inclut une variante « humain » : entrée retardée d'un jour et 30 % des signaux non exécutés.
 
 ---
 
-## 8. Ce qui reste incertain
+## 7. Concurrence : construire ou acheter
 
-1. La performance réelle post-2017 à la date de publication. **C'est l'objet de la porte G1.**
-2. La profondeur de l'historique AMF accessible (2020 ? 2022 ?).
-3. La pérennité de l'API BDIF.
-4. Les chiffres fiscaux 2026 : PFU à 31,4 %, taux de la taxe sur les transactions financières. À confirmer sur les sources officielles avant tout calcul de rendement net.
-5. Des chiffres académiques vérifiés seulement par des résumés (Seyhun, Bettis et al., l'étude française sur HAL). À relire dans le texte avant de s'en servir comme référence.
+- **US** : données gratuites, lues par tout le monde au même moment. Aucun avantage d'information ni de vitesse possible.
+- **France** : Insider Screener (environ 19 à 39 $/mois) couvre l'AMF ; MarketScreener et FinancialReports.eu agrègent aussi.
+- **ETF** : NFO (Guggenheim / Invesco) a probablement été liquidé début 2020. Direxion KNOW a changé d'indice. Aucune performance contre l'indice n'a été trouvée. Ce n'est pas une preuve.
+- **Décision** :
+  - **construire ce qu'on ne peut pas acheter**, c'est-à-dire la mesure honnête de la stratégie (étapes 1 et 2), et la tour de contrôle qui suit **notre** performance ;
+  - **acheter le reste tant que le test n'est pas passé** : les alertes d'un service existant pour l'étape 3 ;
+  - le pipeline temps réel maison ne se justifie qu'après E3.
+
+---
+
+## 8. Cadre légal
+- **Usage personnel** : aucun problème. Les déclarations sont publiques.
+- **Ne rien diffuser à des tiers** sans avis d'un avocat en droit financier : recommandations d'investissement (article 20 de MAR), statut de conseiller (CIF). L'AMF a sanctionné en 2022 et en janvier 2026.
+- **Données** : la SEC est du domaine public. La réutilisation de la BDIF n'a pas de licence explicite. Yahoo est réservé à un usage personnel.
+- **Le programme ne passe jamais d'ordre.**
+
+## 9. Ce qui reste incertain
+1. La performance post-2017 à la publication : c'est l'objet des étapes 1 et 2.
+2. Le taux 2026 de la taxe sur les transactions financières (Légifrance).
+3. La profondeur de l'historique AMF et la pérennité de son API.
+4. Les chiffres de Jeng et al. sur la vitesse de l'effet (« 1/4 en 5 jours ») et l'étude française HAL : non vérifiés dans le texte.

@@ -2,6 +2,14 @@
 
 *Rapport de recherche produit le 12/12/2026 par un agent de recherche (recherches web). Les textes complets des articles n'ont pas pu être ouverts : tous les chiffres sont à contrôler dans les papiers avant d'être cités. Légende : [V] vérifié dans une source consultée en ligne (abstract ou page de l'éditeur) ; [S] vérifié seulement via un résumé secondaire ; [M] mémoire, non vérifié.*
 
+> **Erratum (12/12/2026, red team « vérification des faits »)** :
+> - **Alldredge et Blank (2019)** : le chiffre « plus de 2 % le mois suivant sur les clusters » est **faux ou non étayé**. L'article décrit le fait que les dirigeants achètent ensemble (un CEO ou un CFO a plus de 4 fois plus de chances d'acheter dans les 2 jours qui suivent l'achat de l'autre), pas un rendement.
+> - **Zhao (2026)** : citer la **v2 du 24/09/2026**, qui remplace la v1. Le gradient du jour 1 s'explique en grande partie par la volatilité : l'écart brut de 0,94 point (t = 2,11) échoue au seuil que l'auteur s'était fixé. L'article ne mesure ni les coûts ni la copie par un particulier. Il soutient H3 ; il ne prouve pas que « l'avantage a disparu ».
+> - **Cohen et al.** : 82 pb/mois **pondérés par la capitalisation** (confirmé, NBER 16454).
+> - **Jeng et al.** : « > 6 %/an » confirmé ; « 1/4 en 5 jours, 1/2 en 1 mois » non retrouvé dans une source primaire.
+> - **ETF** : NFO probablement liquidé début 2020 (avis non vu). INSD : liquidation non confirmée. KNOW a changé d'indice, peut-être sans fermer.
+> - Aucune étude publiée dans une revue à comité de lecture entre 2015 et 2026 n'a été trouvée sur la copie à la publication après frais.
+
 ## 1. Tableau récapitulatif
 
 | Étude | Échantillon | Période | Rendement anormal | Horizon | Date de référence |
@@ -12,7 +20,7 @@
 | Bettis, Vickrey et Vickrey (1997, FAJ 53(5)) | achats et ventes de gros volume | n.d. | Rendements anormaux significatifs pour un imitateur ; chiffre non vérifié [V] | n.d. | après la déclaration |
 | Cohen, Malloy et Pomorski (2012, JF 67(3)) | Thomson Reuters | 1986-2007 | Opportunistes : 82 pb/mois (pondéré par la capitalisation) ; routiniers : environ 0 ; les routiniers font plus de la moitié des trades [V] | mensuel | à confirmer |
 | Brochet (2010, Accounting Review 85) | achats déclarés | avant et après SOX | Rendement anormal cumulé sur 3 jours autour du dépôt : 0,59 % avant SOX, 1,89 % après [S] | 3 jours | publication |
-| Alldredge et Blank (2019, J. Financial Research 42(2)) | achats en cluster | n.d. | Plus de 2 % le mois suivant (environ 2,1 %) [S] | 1 mois | n.d. |
+| Alldredge et Blank (2019, J. Financial Research 42(2)) | achats en cluster | n.d. | ~~Plus de 2 % le mois suivant~~ **retiré** : l'article porte sur le comportement, pas sur le rendement (voir l'erratum) | — | — |
 | Zhao (2026, arXiv 2602.06198) | 13 534 achats, 1 192 émetteurs, capitalisation de 30 à 500 M$ | 2018-2024 | Jour 1 : +0,86 % à +4,13 % selon la distance au plus haut sur 52 semaines. **Hors jour 1, aucun alpha significatif en portefeuille calendaire.** Dérive à 29 jours imprécise (t = 1,70) [V] | 1 jour, 2-3 séances, 29 jours | publication ; coûts non traités |
 | Fidrmuc, Goergen et Renneboog (2006, JF 61(6)) | Royaume-Uni | n.d. | Chiffres non retrouvés ; les trades précédés de news sont moins informatifs [V] | n.d. | n.d. |
 | Betzer et Theissen (2009, EFM 15(2)) | Allemagne | n.d. | +3,60 % après achats, -3,54 % après ventes ; le rang dans l'entreprise n'a pas d'effet [V] | 20 jours | probablement à la déclaration |
@@ -33,7 +41,7 @@
 ## 3. Signaux les plus forts
 
 - **Opportunistes contre routiniers** : 82 pb/mois contre environ 0 (Cohen et al.) [V]. C'est le signal le mieux documenté.
-- **Clusters** : plus de 2 % le mois suivant (Alldredge et Blank) [S].
+- **Clusters** : aucun chiffre de rendement vérifié (voir l'erratum). Kang, Kim et Wang (2018, document de travail) seraient la piste à vérifier.
 - **Petites capitalisations** : le pouvoir prédictif y est concentré (Lakonishok et Lee) [V]. Mais Jeng et al. ne trouvent ni différence de taille ni supériorité des dirigeants sur les autres insiders [V].
 - **Achats loin du plus haut sur 52 semaines** : réaction plus forte au jour 1 (Zhao) [V], en grande partie expliquée par la volatilité.
 - **Allemagne** : le rang de l'insider ne change pas l'effet [V].
