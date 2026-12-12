@@ -282,7 +282,7 @@ def cmd_events(cfg):
 # ---------------------------------------------------------------- prix
 
 def yahoo_symbol(raw: str) -> str | None:
-    s = (raw or "").strip().upper()
+    s = re.sub(r"[\"'\[\]()]", "", (raw or "")).strip().upper()  # guillemets et crochets parasites du TSV
     s = re.split(r"[,;\s]+", s)[0] if s else s
     if s in NO_TICKER:
         return None
@@ -317,6 +317,15 @@ def price_path(t: str) -> Path:
     return PRICES_DIR / f"{t}.csv"
 
 
+def rate_limited(yf, ticker: str) -> bool:
+    """yfinance 1.x renvoie un tableau vide sans lever d'erreur ; un appel unitaire, lui, lève YFRateLimitError."""
+    try:
+        yf.Ticker(ticker).history(period="5d")
+    except Exception as e:
+        return "rate" in type(e).__name__.lower() or "too many" in str(e).lower()
+    return False
+
+
 def cmd_prices(cfg):
     check_frozen()
     import yfinance as yf
@@ -333,18 +342,20 @@ def cmd_prices(cfg):
     todo = sorted(t for t in tickers if not price_path(t).exists() and t not in missing)
     print(f"{len(tickers)} tickers candidats, {len(todo)} à télécharger")
     start = "2016-12-01"
-    for i in range(0, len(todo), 50):
+    i, pause = 0, 2.0
+    while i < len(todo):
         batch = todo[i:i + 50]
-        for attempt in range(4):
-            try:
-                df = yf.download(batch, start=start, auto_adjust=True, group_by="ticker", threads=True,
-                                 progress=False, actions=False)
-                break
-            except Exception as e:  # limitation de débit Yahoo
-                print(f"  lot {i}: {e} ; nouvel essai")
-                time.sleep(30 * (attempt + 1))
-        else:
-            sys.exit("Yahoo refuse les téléchargements ; relancer plus tard (le cache est conservé).")
+        try:
+            df = yf.download(batch, start=start, auto_adjust=True, group_by="ticker", threads=False,
+                             progress=False, actions=False)
+        except Exception:
+            df = pd.DataFrame()
+        if df.dropna(how="all").empty and rate_limited(yf, batch[0]):
+            # limitation de débit : rien n'est marqué absent, on attend et on rejoue le lot
+            pause = min(max(pause, 30) * 2, 600)
+            print(f"  limitation de débit Yahoo : pause {pause:.0f} s", flush=True)
+            time.sleep(pause)
+            continue
         for t in batch:
             try:
                 sub = df[t] if isinstance(df.columns, pd.MultiIndex) else df
@@ -356,8 +367,10 @@ def cmd_prices(cfg):
             else:
                 missing.add(t)
         missing_file.write_text("\n".join(sorted(missing)))
-        print(f"  {min(i + 50, len(todo))}/{len(todo)} ; sans données : {len(missing)}")
-        time.sleep(1.0)
+        i += len(batch)
+        pause = max(2.0, pause / 2)
+        print(f"  {i}/{len(todo)} ; sans données : {len(missing)}", flush=True)
+        time.sleep(pause)
 
 
 # ---------------------------------------------------------------- rendements
