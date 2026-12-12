@@ -45,4 +45,4 @@ Budget : 15 h pour l'étape 1, 25 h pour l'étape 2. Dépassement = arrêt, à s
 
 | Date | Étape | Travail | Heures | Cumul étape 1 |
 |---|---|---|---|---|
-| 12/12/2026 | 1 | Lecture de la passation, `config/e1.yaml`, `src/e1_backtest.py`, environnement, tests synthétiques (13 h 34 - 13 h 50) | 0,3 | 0,3 |
+| 12/12/2026 | 1 | Lecture de la passation, `config/e1.yaml`, `src/e1_backtest.py`, environnement, tests synthétiques (13 h 34 - 13 h 38) | 0,1 | 0,1 |
