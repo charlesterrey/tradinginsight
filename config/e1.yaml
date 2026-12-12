@@ -7,7 +7,9 @@ version: e1
 date_gel: 2026-12-12
 
 donnees:
-  sec_datasets: "https://www.sec.gov/files/structureddata/data/insider-transactions-data-sets/{annee}q{trimestre}_form345.zip"
+  sec_datasets:   # essayés dans l'ordre (la SEC a déplacé les fichiers à partir de 2026T2)
+    - "https://www.sec.gov/files/structureddata/data/insider-transactions-data-sets/{annee}q{trimestre}_form345.zip"
+    - "https://www.sec.gov/files/datastandardsinnovation/data/insider-transactions-data-sets/{annee}q{trimestre}_form345.zip"
   trimestres: {premier: 2017q1, dernier: 2026q3}   # le dernier trimestre publié au 12/12/2026
   formulaire: "4"                                   # les amendements 4/A sont exclus (doublons)
   prix: yahoo                                       # yfinance, prix ajustés (splits et dividendes)
@@ -18,6 +20,7 @@ donnees:
 evenement:
   # Un dépôt Form 4 est retenu s'il remplit TOUTES les conditions.
   transaction: {code: P, sens: A}                   # achat sur le marché, acquisition
+  titre_exclu_si_intitule: "prefer|pfd|note|debenture|bond|warrant|right|convertible (insensible à la casse) : actions de préférence, dette, bons, droits"
   declarants:
     tous_doivent_etre: [dirigeant_ou_administrateur, personne_physique]
     dirigeant_ou_administrateur: "RPTOWNER_RELATIONSHIP contient Officer ou Director"

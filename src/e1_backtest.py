@@ -44,6 +44,7 @@ TAG = "cfg-e1"
 
 TSV_NEEDED = ("SUBMISSION", "REPORTINGOWNER", "NONDERIV_TRANS", "FOOTNOTES")
 ENTITY = re.compile(r"\b(?:LP|L\.P\.|LLC|L\.L\.C\.|INC|CORP|FUND|TRUST|PARTNERS|CAPITAL|HOLDINGS|LTD|MANAGEMENT|ADVISORS|GROUP)\b", re.I)
+NOT_COMMON = re.compile(r"prefer|pfd|note|debenture|bond|warrant|right|convertible", re.I)
 NO_TICKER = {"", "NONE", "N/A", "NA", "NULL", "-"}
 
 
@@ -123,10 +124,10 @@ class Sec:
 
 def cmd_fetch(cfg):
     sec = Sec()
-    tpl = cfg["donnees"]["sec_datasets"]
+    tpls = cfg["donnees"]["sec_datasets"]
     for y, q in quarters(cfg):
         dest = SEC_DIR / "zips" / f"{y}q{q}_form345.zip"
-        ok = sec.get(tpl.format(annee=y, trimestre=q), dest, allow_404=True)
+        ok = any(sec.get(t.format(annee=y, trimestre=q), dest, allow_404=True) for t in tpls)
         print(f"{y}q{q} : ok ({dest.stat().st_size / 1e6:.0f} Mo)" if ok else f"{y}q{q} : ABSENT")
     ftpl = cfg["donnees"]["actions_en_circulation"]
     first_year = quarters(cfg)[0][0] - 2
@@ -170,9 +171,11 @@ def quarter_filings(path: Path, min_amount: float) -> tuple[pd.DataFrame, dict]:
         sub = sub[sub["DOCUMENT_TYPE"].str.strip() == "4"]
         st["form4"] = len(sub)
         tr = read_tsv_from_zip(zf, "NONDERIV_TRANS", ["ACCESSION_NUMBER", "TRANS_CODE", "TRANS_ACQUIRED_DISP_CD",
-                                                       "TRANS_SHARES", "TRANS_PRICEPERSHARE", "TRANS_DATE"])
+                                                       "TRANS_SHARES", "TRANS_PRICEPERSHARE", "TRANS_DATE",
+                                                       "SECURITY_TITLE"])
         tr = tr[(tr["TRANS_CODE"].str.strip() == "P") & (tr["TRANS_ACQUIRED_DISP_CD"].str.strip() == "A")
-                & tr["ACCESSION_NUMBER"].isin(sub["ACCESSION_NUMBER"])]
+                & tr["ACCESSION_NUMBER"].isin(sub["ACCESSION_NUMBER"])
+                & ~tr["SECURITY_TITLE"].str.contains(NOT_COMMON)]
         tr = tr.assign(sh=to_float(tr["TRANS_SHARES"]), px=to_float(tr["TRANS_PRICEPERSHARE"]))
         tr = tr.assign(amt=(tr["sh"] * tr["px"]).fillna(0.0))
         agg = tr.groupby("ACCESSION_NUMBER").agg(amount=("amt", "sum"), shares=("sh", "sum"), n_lines=("amt", "size"))
