@@ -16,6 +16,8 @@
 | 12/12/2026 *(red team)* | Paper trading avec un outil **acheté** ; pipeline temps réel maison seulement après la porte E3 | Construire seulement ce qu'on ne peut pas acheter |
 | 12/12/2026 *(red team)* | Règles de comportement écrites, journal des dérogations | Le backtest suppose un robot discipliné |
 | 12/12/2026 *(Charles)* | **Tour de contrôle web façon TradingView + rapport du matin Telegram à 7 h 45** ; aucun signal d'achat en instantané | Pilotage et historique de performance ; une seule fenêtre de décision par jour |
+| 12/12/2026 | Config `e1` ajustée avant le tag (nouveau chemin SEC à partir de 2026T2 ; titres non ordinaires exclus : actions de préférence, dette, bons), après lecture des seuls dépôts, sans aucun prix | Erreurs de données vues sur les dépôts (achats d'obligations à 10 000 $ le titre) |
+| 12/12/2026 | **Porte E1 : échec.** Excès brut moyen annualisé de +3,73 % contre IWM (seuil 4 %), 12 752 événements, couverture des prix de 78,7 % ([results/e1.md](../results/e1.md)) | Règle pré-enregistrée : **arrêt du projet**. Données gratuites favorables et frais ignorés : l'échec est concluant |
 | 12/12/2026 | La tour de contrôle arrive à l'étape 3, quand il y a une performance à suivre ; à l'étape 2, seul l'écran Backtests existe, en rapport statique | Une belle interface sur une stratégie non prouvée donnerait une fausse impression de pilotage |
 
 ## Questions pour Charles
@@ -46,3 +48,6 @@ Budget : 15 h pour l'étape 1, 25 h pour l'étape 2. Dépassement = arrêt, à s
 | Date | Étape | Travail | Heures | Cumul étape 1 |
 |---|---|---|---|---|
 | 12/12/2026 | 1 | Lecture de la passation, `config/e1.yaml`, `src/e1_backtest.py`, environnement, tests synthétiques (13 h 34 - 13 h 38) | 0,1 | 0,1 |
+| 12/12/2026 | 1 | Téléchargements SEC, événements, tag `cfg-e1`, cours Yahoo (limitation de débit), rendements, `results/e1.md` (13 h 51 - 14 h 35, attente du contact SEC exclue) | 0,7 | 0,8 |
+
+**Étape 1 close à 0,8 h sur 15 h.** Porte E1 échouée : l'étape 2 n'est pas engagée, son budget de 25 h n'est pas consommé.

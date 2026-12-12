@@ -446,10 +446,10 @@ def cmd_returns(cfg):
     # Dédoublonnage : un événement par (émetteur, date d'entrée théorique).
     res["entry_key"] = res["entry_target"].astype(str)
     agg = {c: "first" for c in res.columns if c not in ("ISSUERCIK", "entry_key")}
-    agg.update({"amount": "sum", "ACCESSION_NUMBER": lambda x: " ".join(x), "owners": lambda x: " | ".join(x)})
+    agg.update({"amount": "sum", "ACCESSION_NUMBER": lambda x: " ".join(x), "owners": lambda x: " | ".join(map(str, x))})
     res["n_filings"] = 1
     agg["n_filings"] = "sum"
-    events = res.groupby(["ISSUERCIK", "entry_key"], as_index=False, sort=False).agg(agg)
+    events = res.groupby(["ISSUERCIK", "entry_key"], as_index=False, sort=False, dropna=False).agg(agg)
     events = events.sort_values("filing_date")
     events.to_csv(WORK / "events.csv", index=False)
     RESULTS.mkdir(exist_ok=True)
@@ -464,6 +464,13 @@ def cmd_returns(cfg):
 
 def pct(x, d=1):
     return "—" if x is None or (isinstance(x, float) and math.isnan(x)) else f"{x * 100:+.{d}f} %"
+
+
+def french_numbers(text: str) -> str:
+    """1,234 -> 1 234 ; 0.92 -> 0,92 ; -1 -> −1 (typographie française)."""
+    text = re.sub(r"(?<=\d),(?=\d{3}\b)", "\u202f", text)
+    text = re.sub(r"(?<=\d)\.(?=\d)", ",", text)
+    return re.sub(r"(?<![\w/.])-(?=\d)", "−", text)
 
 
 def cmd_report(cfg):
@@ -495,11 +502,27 @@ def cmd_report(cfg):
     L.append(f"*Généré le {date.today():%d/%m/%Y} par `src/e1_backtest.py report`. Configuration : `config/e1.yaml`, tag `{TAG}` (commit {commit}). "
              "Sources : SEC Insider Transactions Data Sets 2017T1-2026T3, frames XBRL dei de la SEC, cours Yahoo (yfinance, ajustés).*\n")
     L.append("## Verdict de la porte E1\n")
-    L.append(f"- Excès moyen par événement sur 3 mois, contre IWM : **{pct(mean, 2)}** ({len(ok)} événements).")
+    L.append(f"- Excès moyen par événement sur 3 mois, contre IWM : **{pct(mean, 2)}** ({len(ok):,} événements).")
     L.append(f"- Annualisé, (1 + m)^4 − 1 : **{pct(ann, 2)}**. Seuil : {pct(seuil, 0)}.")
     L.append(f"- **Porte E1 : {'PASSE' if passed else 'ÉCHOUE'}.** "
              + ("Cela autorise seulement l'étape 2 : les biais des données gratuites jouent en faveur de la stratégie, une réussite ne prouve rien."
                 if passed else "Règle pré-enregistrée : arrêt du projet. Les biais des données gratuites jouent en faveur de la stratégie, l'échec est donc concluant."))
+    L.append("")
+    top = x.sort_values(ascending=False)
+    k = max(1, len(x) // 100)
+    mean_wo_top = top.iloc[k:].mean()
+    neg_years = [int(yr) for yr, r in by_year.iterrows() if r.excess_moyen < 0]
+    L.append("## Lecture\n")
+    L.append(f"- L'écart au seuil est faible ({pct(ann, 2)} contre {pct(seuil, 0)}), mais **le résultat repose sur une queue de distribution** : "
+             f"l'excès médian est de {pct(med, 2)}, {(x > 0).mean() * 100:.0f} % des événements seulement battent IWM, et sans le 1 % "
+             f"des meilleurs événements ({k}), l'excès moyen tombe à {pct(mean_wo_top, 2)} par trimestre (annualisé {pct((1 + mean_wo_top) ** 4 - 1, 2)}).")
+    L.append(f"- Années à excès moyen négatif : {', '.join(map(str, neg_years)) or 'aucune'}.")
+    L.append("- Ce chiffre est **brut et gonflé** : sans frais (0,5 à 3 % par aller-retour sur les petites valeurs, soit 2 à 12 points par an "
+             "pour quatre rotations, d'après l'audit), et sans les sociétés radiées absentes de Yahoo. Corriger ces deux biais ne peut que le baisser.")
+    L.append("- Un seul choix joue **contre** la stratégie : l'entrée au 2e jour de bourse, faute d'heure de dépôt. L'étape 2 aurait pris l'heure "
+             "d'acceptation EDGAR ; mais le gain du 1er jour se fait surtout dans l'écart à l'ouverture (H3 de l'audit), difficile à capter pour un particulier, "
+             "et les frais à eux seuls dépassent l'écart au seuil.")
+    L.append("- La porte a été fixée avant le calcul et la période 2017-2026 n'est lue qu'une fois : on n'ajuste pas la configuration pour la repasser.")
     L.append("")
     L.append("## Chiffres descriptifs (sans effet sur la porte)\n")
     L.append("| Mesure | Valeur |\n|---|---|")
@@ -548,12 +571,15 @@ def cmd_report(cfg):
     L.append("- **Capitalisation approchée** : prix moyen des achats × actions en circulation déclarées (dei XBRL), à une date proche. "
              "Les sociétés à plusieurs classes d'actions ou sans XBRL tombent en « inconnue » et sont exclues.")
     L.append("- **Tickers** : symbole déclaré dans le Form 4, sinon ticker actuel du CIK. Un symbole réattribué à une autre société peut donner un faux cours ; non contrôlé.")
+    L.append("- **Données SEC brutes** : quelques prix par action aberrants dans les Form 4 (micro-capitalisations à plus de 2 000 $ l'action) faussent la capitalisation ; "
+             "cela ne joue que près du seuil de 50 M$. Symboles nettoyés des guillemets et crochets parasites du TSV.")
+    L.append("- **Aucune sortie anticipée** observée : Yahoo n'a pas l'historique des titres radiés, qui tombent donc tous en « sans prix ».")
     L.append("- **Chevauchement** : les positions de 3 mois se recouvrent ; l'erreur-type mensuelle est indicative, pas un test formel (étape 2).")
     L.append("- **Référence IWM**, pas un groupe de comparaison apparié (taille, momentum) : c'est l'objet de l'étape 2.")
     L.append("")
     L.append("Liste complète des événements : [`results/e1_evenements.csv`](e1_evenements.csv).")
     RESULTS.mkdir(exist_ok=True)
-    (RESULTS / "e1.md").write_text("\n".join(L) + "\n", encoding="utf-8")
+    (RESULTS / "e1.md").write_text(french_numbers("\n".join(L)) + "\n", encoding="utf-8")
     print("\n".join(L[:8]))
 
 

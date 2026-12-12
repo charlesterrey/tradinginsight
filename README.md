@@ -2,7 +2,7 @@
 
 Suivre les achats d'actions des dirigeants de sociétés cotées (États-Unis : Form 4 de la SEC ; France : déclarations à l'AMF). Mesurer ce que ces signaux rapportent vraiment, puis, seulement si c'est concluant, piloter une stratégie avec un rapport du matin sur Telegram et une tour de contrôle web.
 
-**Statut : audit et design terminés, revus par quatre red teams (v2 du 12/12/2026). Rien n'est encore construit.**
+**Statut (12/12/2026) : l'étape 1, test éliminatoire, a échoué** (excès brut annualisé de +3,73 % contre IWM, pour un seuil de 4 % ; voir [results/e1.md](results/e1.md)). Règle pré-enregistrée : arrêt du projet.
 
 ## En une minute
 
@@ -29,11 +29,26 @@ Suivre les achats d'actions des dirigeants de sociétés cotées (États-Unis : 
 | [docs/04-red-team.md](docs/04-red-team.md) | Les quatre red teams et l'arbitrage, critique par critique |
 | [docs/05-tour-de-controle.md](docs/05-tour-de-controle.md) | Tour de contrôle web et rapport du matin Telegram |
 | [docs/maquette/tour-de-controle.html](docs/maquette/tour-de-controle.html) | Maquette cliquable, données fictives (ouvrir dans un navigateur) |
+| [results/e1.md](results/e1.md) | Résultat de l'étape 1 : verdict de la porte E1, couverture des prix, limites |
 | [audit/mesures.md](audit/mesures.md) | Mesures sur données réelles (1 trimestre SEC, 200 déclarations AMF), v2 corrigée |
 | [audit/probes/](audit/probes/) | Scripts de mesure, bibliothèque standard Python |
 | [audit/annexes/](audit/annexes/) | Rapports de recherche : littérature (avec erratum), sources de données, concurrence, droit et fiscalité |
 
-## Reproduire les mesures
+## Reproduire l'étape 1
+
+Mettre un contact dans `.env` (voir `.env.example`), puis :
+
+```bash
+python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
+```
+
+```bash
+.venv/bin/python -I src/e1_backtest.py all
+```
+
+Les téléchargements (SEC, environ 400 Mo, et cours Yahoo) sont mis en cache dans `data/`. Les étapes de prix refusent de tourner si `config/e1.yaml` diffère de la version taguée `cfg-e1`.
+
+## Reproduire les mesures de l'audit
 
 Données SEC (un trimestre) :
 
