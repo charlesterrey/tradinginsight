@@ -1,0 +1,64 @@
+# Étape 1, test éliminatoire : configuration UNIQUE, pré-enregistrée.
+# Figée par le tag git `cfg-e1` avant tout calcul de rendement. Jamais réécrite.
+# Source : docs/01-audit-faisabilite.md §5 et docs/passation-etape1.md.
+# Tout ce qui n'est pas « porte » ci-dessous est descriptif et ne peut pas ouvrir la porte.
+
+version: e1
+date_gel: 2026-12-12
+
+donnees:
+  sec_datasets: "https://www.sec.gov/files/structureddata/data/insider-transactions-data-sets/{annee}q{trimestre}_form345.zip"
+  trimestres: {premier: 2017q1, dernier: 2026q3}   # le dernier trimestre publié au 12/12/2026
+  formulaire: "4"                                   # les amendements 4/A sont exclus (doublons)
+  prix: yahoo                                       # yfinance, prix ajustés (splits et dividendes)
+  reference: IWM
+  actions_en_circulation: "https://data.sec.gov/api/xbrl/frames/dei/EntityCommonStockSharesOutstanding/shares/CY{annee}Q{trimestre}I.json"
+  tickers_actuels: "https://www.sec.gov/files/company_tickers.json"
+
+evenement:
+  # Un dépôt Form 4 est retenu s'il remplit TOUTES les conditions.
+  transaction: {code: P, sens: A}                   # achat sur le marché, acquisition
+  declarants:
+    tous_doivent_etre: [dirigeant_ou_administrateur, personne_physique]
+    dirigeant_ou_administrateur: "RPTOWNER_RELATIONSHIP contient Officer ou Director"
+    exclus_si_actionnaire_10pc: true                # TenPercentOwner, même s'il est aussi administrateur
+    personne_morale: "nom contenant LP, LLC, INC, CORP, FUND, TRUST, PARTNERS, CAPITAL, HOLDINGS, LTD, MANAGEMENT, ADVISORS, GROUP"
+  hors_10b5_1: "drapeau AFF10B5ONE ou mention « 10b5-1 » dans une note de bas de page du dépôt => dépôt exclu"
+  montant_min_usd: 100000                           # somme, sur le dépôt, de actions × prix des lignes P/A
+  ticker_negociable: "ISSUERTRADINGSYMBOL non vide et différent de NONE / N/A"
+  capitalisation_min_usd: 50000000
+  capitalisation: >-
+    prix moyen pondéré des achats du dépôt (prix de l'époque, non ajusté)
+    × actions en circulation (dei, frames XBRL SEC) : dernière valeur dont la date est ≤ date de dépôt
+    et à moins de 730 jours ; à défaut, première valeur postérieure à moins de 365 jours ;
+    à défaut, capitalisation inconnue => événement exclu de la porte et compté à part.
+  dedoublonnage: "un événement par (CIK émetteur, date d'entrée) ; plusieurs dépôts le même jour ne comptent qu'une fois"
+
+ticker_yahoo:
+  ordre: [symbole_du_depot, ticker_actuel_du_cik]   # on essaie le second si le premier n'a pas de prix à la date d'entrée
+  normalisation: "majuscules ; premier symbole si plusieurs ; « . » et « / » remplacés par « - »"
+
+simulation:
+  entree: "ouverture du 2e jour de bourse US strictement après la date de dépôt (calendrier = jours de cotation d'IWM)"
+  entree_tolerance_jours_bourse: 5                  # si le titre n'a pas de cours ce jour-là : premier cours dans les 5 jours, sinon « sans prix »
+  sortie: "ouverture du premier jour de cotation du titre ≥ date d'entrée + 3 mois calendaires"
+  sortie_si_cotation_interrompue: "dernière clôture disponible (événement marqué « sortie anticipée »)"
+  reference_meme_dates: true                        # IWM sur les mêmes dates d'entrée et de sortie que le titre
+  evenements_incomplets: "sortie théorique après le dernier cours disponible => exclus et comptés"
+  frais: 0                                          # brut : volontairement favorable à la stratégie
+  ponderation: equipondere_par_evenement
+  winsorisation_porte: false
+
+porte_e1:
+  mesure: "excès moyen par événement (rendement titre − rendement IWM, sur la même fenêtre), annualisé"
+  annualisation: "(1 + excès_moyen) ** (12 / 3) − 1"
+  seuil: 0.04
+  si_echec: arret_du_projet
+  si_reussite: "autorise seulement l'étape 2 ; ne prouve rien"
+
+descriptif_seulement:   # rapporté dans results/e1.md, sans effet sur la porte
+  - excès médian, répartition (P5…P95), part d'excès positifs
+  - événements par an et excès moyen par an
+  - moyenne winsorisée à 1 % / 99 %
+  - erreur-type par moyennes mensuelles (mois d'entrée)
+  - couverture des prix (événements sans prix, sans capitalisation, incomplets)

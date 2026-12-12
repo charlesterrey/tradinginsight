@@ -1,0 +1,8 @@
+# Étape 1 (test éliminatoire). Installer dans un environnement local :
+#   python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
+numpy==2.5.5
+pandas==3.1.2
+python-dotenv==1.2.4
+PyYAML==6.0.4
+requests==2.34.2
+yfinance==1.8.0
