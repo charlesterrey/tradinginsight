@@ -131,7 +131,7 @@ def cmd_report(cfg):
           "| Classement | Dépôts |", "|---|---|"]
     L += [f"| {a} | {b:,} |" for a, b in f["classement"].value_counts().items()]
     L += ["", "## Par année de dépôt", "", "| Année | Événements | Excès moyen | Excès médian | Titres | IWM |", "|---|---|---|---|---|---|"]
-    L += [f"| {y} | {r.n} | {E.pct(r.m, 2)} | {E.pct(r.med, 2)} | {E.pct(r.rs, 2)} | {E.pct(r.ri, 2)} |" for y, r in by.iterrows()]
+    L += [f"| {y} | {int(r.n)} | {E.pct(r.m, 2)} | {E.pct(r.med, 2)} | {E.pct(r.rs, 2)} | {E.pct(r.ri, 2)} |" for y, r in by.iterrows()]
     L += ["", "## Limites", "",
           "- Brut : aucun frais, alors que ces titres sont souvent petits et peu liquides.",
           "- Survivant : Yahoo n'a pas les cours de nombreuses sociétés radiées entre 2009 et 2016 ; biais en faveur de la stratégie.",

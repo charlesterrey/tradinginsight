@@ -9,7 +9,7 @@ Projet personnel de Charles, sans rapport avec TerraGrow : rien ne va dans Share
   3. `docs/02-design.md` ;
   4. `docs/05-tour-de-controle.md` ;
   5. `docs/03-decisions.md`.
-- **Étape 1 terminée le 12/12/2026 : porte E1 échouée** (+3,73 %/an brut contre IWM, seuil 4 %). Voir `results/e1.md`. Règle pré-enregistrée : arrêt du projet ; ne pas relancer 2017-2026 avec une autre configuration. Toute suite (par exemple H4, filtre lent) relève d'une décision explicite de Charles.
+- **Étape 1 terminée le 12/12/2026 : porte E1 échouée** (+3,73 %/an brut contre IWM, seuil 4 %). Voir `results/e1.md`. Règle pré-enregistrée : arrêt du projet ; ne pas relancer 2017-2026 avec une autre configuration. Variante E2 (opportunistes, 2009-2016, tag `cfg-e2`) également échouée : `results/e2.md`. **Projet arrêté définitivement** ; 2009-2026 est désormais lu, ne plus tester de variante sur ces données.
 
 ## Règles du projet
 - **Aucun ordre de bourse** passé par le programme. Il alerte, Charles décide.

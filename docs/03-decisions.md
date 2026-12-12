@@ -19,6 +19,9 @@
 | 12/12/2026 | Config `e1` ajustée avant le tag (nouveau chemin SEC à partir de 2026T2 ; titres non ordinaires exclus : actions de préférence, dette, bons), après lecture des seuls dépôts, sans aucun prix | Erreurs de données vues sur les dépôts (achats d'obligations à 10 000 $ le titre) |
 | 12/12/2026 | **Porte E1 : échec.** Excès brut moyen annualisé de +3,73 % contre IWM (seuil 4 %), 12 752 événements, couverture des prix de 78,7 % ([results/e1.md](../results/e1.md)) | Règle pré-enregistrée : **arrêt du projet**. Données gratuites favorables et frais ignorés : l'échec est concluant |
 | 12/12/2026 | La tour de contrôle arrive à l'étape 3, quand il y a une performance à suivre ; à l'étape 2, seul l'écran Backtests existe, en rapport statique | Une belle interface sur une stratégie non prouvée donnerait une fausse impression de pilotage |
+| 12/12/2026 *(Charles)* | Audit du paramétrage d'E1 : code P seul (rémunération exclue), souscriptions et plans salariés marginaux, 10b5-1 filtré, IWM déjà la référence la plus favorable ([results/e1_audit.md](../results/e1_audit.md)) | Vérifier que l'échec ne vient pas d'un mauvais réglage |
+| 12/12/2026 *(Charles)* | Dernière chance : **une** variante, les achats « opportunistes » (Cohen, Malloy et Pomorski 2012), figée par le tag `cfg-e2`, testée une fois sur 2009-2016 jamais lu ; porte : ≥ 4 %/an **et** t ≥ 3 | Seul filtre bien documenté non testé ; seuil relevé pour les essais déjà faits |
+| 12/12/2026 | **Porte E2 : échec.** +3,73 %/an brut contre IWM, t = 1,88, 841 événements, couverture des prix de 51 % ([results/e2.md](../results/e2.md)). Hors 2009, l'excès est négatif | **Arrêt définitif du projet**, comme pré-enregistré. Aucune autre variante ne sera testée |
 
 ## Questions pour Charles
 
@@ -49,5 +52,9 @@ Budget : 15 h pour l'étape 1, 25 h pour l'étape 2. Dépassement = arrêt, à s
 |---|---|---|---|---|
 | 12/12/2026 | 1 | Lecture de la passation, `config/e1.yaml`, `src/e1_backtest.py`, environnement, tests synthétiques (13 h 34 - 13 h 38) | 0,1 | 0,1 |
 | 12/12/2026 | 1 | Téléchargements SEC, événements, tag `cfg-e1`, cours Yahoo (limitation de débit), rendements, `results/e1.md` (13 h 51 - 14 h 35, attente du contact SEC exclue) | 0,7 | 0,8 |
+
+| 12/12/2026 | 1 bis | Audit, `config/e2.yaml`, `src/e2_backtest.py`, SEC 2006-2016, tag `cfg-e2`, cours Yahoo, `results/e2.md` | 0,9 | 1,7 |
+
+**Étude close à 1,7 h sur 40 h.** Portes E1 et E2 échouées : arrêt définitif.
 
 **Étape 1 close à 0,8 h sur 15 h.** Porte E1 échouée : l'étape 2 n'est pas engagée, son budget de 25 h n'est pas consommé.

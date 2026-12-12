@@ -2,7 +2,7 @@
 
 Suivre les achats d'actions des dirigeants de sociétés cotées (États-Unis : Form 4 de la SEC ; France : déclarations à l'AMF). Mesurer ce que ces signaux rapportent vraiment, puis, seulement si c'est concluant, piloter une stratégie avec un rapport du matin sur Telegram et une tour de contrôle web.
 
-**Statut (12/12/2026) : l'étape 1, test éliminatoire, a échoué** (excès brut annualisé de +3,73 % contre IWM, pour un seuil de 4 % ; voir [results/e1.md](results/e1.md)). Règle pré-enregistrée : arrêt du projet.
+**Statut (12/12/2026) : l'étape 1, test éliminatoire, a échoué** (excès brut annualisé de +3,73 % contre IWM, pour un seuil de 4 % ; voir [results/e1.md](results/e1.md)). Une dernière variante (achats « opportunistes », hors échantillon 2009-2016) a aussi échoué ([results/e2.md](results/e2.md)). **Projet arrêté.**
 
 ## En une minute
 
