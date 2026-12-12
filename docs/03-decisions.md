@@ -38,3 +38,11 @@
 - Mentions légales de la BDIF sur la réutilisation.
 - Chiffres de Jeng et al. sur la vitesse de l'effet ; étude française HAL hal-02998232 ; rendements des clusters (Kang, Kim et Wang, 2018).
 - Licence de TradingView Lightweight Charts au moment de l'intégrer (mention de TradingView demandée).
+
+## Compte des heures
+
+Budget : 15 h pour l'étape 1, 25 h pour l'étape 2. Dépassement = arrêt, à signaler.
+
+| Date | Étape | Travail | Heures | Cumul étape 1 |
+|---|---|---|---|---|
+| 12/12/2026 | 1 | Lecture de la passation, `config/e1.yaml`, `src/e1_backtest.py`, environnement, tests synthétiques (13 h 34 - 13 h 50) | 0,3 | 0,3 |
