@@ -41,6 +41,8 @@ PRICES_DIR = DATA / "prices"
 WORK = DATA / "e1"
 RESULTS = ROOT / "results"
 TAG = "cfg-e1"
+PRICE_START = "2016-12-01"
+EVENTS_OUT = "e1_evenements.csv"
 
 TSV_NEEDED = ("SUBMISSION", "REPORTINGOWNER", "NONDERIV_TRANS", "FOOTNOTES")
 ENTITY = re.compile(r"\b(?:LP|L\.P\.|LLC|L\.L\.C\.|INC|CORP|FUND|TRUST|PARTNERS|CAPITAL|HOLDINGS|LTD|MANAGEMENT|ADVISORS|GROUP)\b", re.I)
@@ -60,10 +62,11 @@ def check_frozen() -> str:
     def git(*args):
         return subprocess.run(["git", *args], cwd=ROOT, capture_output=True, text=True)
 
+    rel = str(CONFIG.relative_to(ROOT))
     if git("rev-parse", "-q", "--verify", f"refs/tags/{TAG}").returncode != 0:
-        sys.exit(f"Refus : le tag {TAG} n'existe pas. Commiter puis taguer config/e1.yaml avant tout calcul de prix.")
-    if git("diff", "--quiet", TAG, "--", "config/e1.yaml").returncode != 0:
-        sys.exit(f"Refus : config/e1.yaml diffère de la version taguée {TAG}.")
+        sys.exit(f"Refus : le tag {TAG} n'existe pas. Commiter puis taguer {rel} avant tout calcul de prix.")
+    if git("diff", "--quiet", TAG, "--", rel).returncode != 0:
+        sys.exit(f"Refus : {rel} diffère de la version taguée {TAG}.")
     return git("rev-parse", "--short", f"{TAG}^{{commit}}").stdout.strip()
 
 
@@ -341,7 +344,7 @@ def cmd_prices(cfg):
     missing = set(missing_file.read_text().split()) if missing_file.exists() else set()
     todo = sorted(t for t in tickers if not price_path(t).exists() and t not in missing)
     print(f"{len(tickers)} tickers candidats, {len(todo)} à télécharger")
-    start = "2016-12-01"
+    start = PRICE_START
     i, pause = 0, 2.0
     while i < len(todo):
         batch = todo[i:i + 50]
@@ -456,7 +459,7 @@ def cmd_returns(cfg):
     keep = ["filing_date", "ISSUERCIK", "ISSUERNAME", "ISSUERTRADINGSYMBOL", "ticker", "ticker_source", "n_filings",
             "amount", "market_cap", "status", "entry_date", "exit_date", "early_exit", "ret_stock", "ret_iwm", "excess",
             "ACCESSION_NUMBER"]
-    events[keep].to_csv(RESULTS / "e1_evenements.csv", index=False, float_format="%.6g")
+    events[keep].to_csv(RESULTS / EVENTS_OUT, index=False, float_format="%.6g")
     print(events["status"].value_counts().to_string())
 
 

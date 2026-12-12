@@ -1,0 +1,62 @@
+# Étape 1 bis, test hors échantillon : achats « opportunistes » (Cohen, Malloy et Pomorski, JF 2012).
+# UNE variante, choisie dans la littérature avant tout calcul sur 2006-2016 (période jamais lue).
+# Figée par le tag git `cfg-e2` avant tout téléchargement de prix. Jamais réécrite. Un seul passage.
+# Décidé le 12/12/2026 après l'échec d'E1 (results/e1.md) et l'audit (results/e1_audit.md).
+
+version: e2
+date_gel: 2026-12-12
+
+donnees:
+  sec_datasets:
+    - "https://www.sec.gov/files/structureddata/data/insider-transactions-data-sets/{annee}q{trimestre}_form345.zip"
+    - "https://www.sec.gov/files/datastandardsinnovation/data/insider-transactions-data-sets/{annee}q{trimestre}_form345.zip"
+  trimestres: {premier: 2006q1, dernier: 2016q4}   # 2006-2008 : historique de classement seulement
+  formulaire: "4"
+  prix: yahoo
+  prix_debut: "2008-12-01"
+  reference: IWM
+  actions_en_circulation: "https://data.sec.gov/api/xbrl/frames/dei/EntityCommonStockSharesOutstanding/shares/CY{annee}Q{trimestre}I.json"
+  tickers_actuels: "https://www.sec.gov/files/company_tickers.json"
+
+periode_test:
+  depots_du: "2009-01-01"
+  depots_au: "2016-12-31"
+
+# Tout le bloc « evenement » est celui d'E1, inchangé.
+evenement:
+  transaction: {code: P, sens: A}
+  titre_exclu_si_intitule: "prefer|pfd|note|debenture|bond|warrant|right|convertible"
+  declarants:
+    tous_doivent_etre: [dirigeant_ou_administrateur, personne_physique]
+    exclus_si_actionnaire_10pc: true
+  hors_10b5_1: "drapeau AFF10B5ONE ou mention « 10b5-1 » dans une note de bas de page"
+  montant_min_usd: 100000
+  ticker_negociable: "ISSUERTRADINGSYMBOL non vide et différent de NONE / N/A"
+  capitalisation_min_usd: 50000000
+  dedoublonnage: "un événement par (CIK émetteur, date d'entrée)"
+
+# Seul ajout par rapport à E1.
+classement_cohen_2012:
+  transactions_prises_en_compte: "Form 4 et 4/A, lignes non dérivées de code P ou S, tous émetteurs, par déclarant (RPTOWNERCIK), date de transaction"
+  classable_en_annee_t: "le déclarant a au moins une transaction P ou S dans chacune des années t-3, t-2 et t-1"
+  routinier_en_annee_t: "classable, et il existe un mois calendaire où il a une transaction P ou S en t-3, t-2 et t-1"
+  opportuniste_en_annee_t: "classable et non routinier"
+  annee_t: "année civile de la date de dépôt"
+  evenement_retenu_si: "au moins un déclarant du dépôt est opportuniste ; aucun n'est routinier"
+
+simulation:   # identique à E1
+  entree: "ouverture du 2e jour de bourse US strictement après la date de dépôt (calendrier IWM)"
+  entree_tolerance_jours_bourse: 5
+  sortie: "ouverture du premier jour de cotation ≥ entrée + 3 mois calendaires"
+  sortie_si_cotation_interrompue: "dernière clôture disponible"
+  reference_meme_dates: true
+  frais: 0
+  ponderation: equipondere_par_evenement
+
+porte_e2:
+  conditions_toutes_requises:
+    - "excès moyen par événement contre IWM, annualisé (1 + m)^4 − 1, ≥ 4 %"
+    - "t ≥ 3 sur les moyennes mensuelles de l'excès (mois d'entrée), seuil relevé pour les essais déjà faits (Harvey, Liu et Zhu 2016)"
+    - "au moins 300 événements avec prix ; sinon non concluant, traité comme un échec"
+  si_echec: arret_definitif_du_projet
+  si_reussite: "paper trading 12 mois avant tout argent réel ; ne prouve rien d'autre"
